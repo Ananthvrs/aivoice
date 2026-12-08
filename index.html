@@ -1,866 +1,1438 @@
 <!DOCTYPE html>
-<html lang="ta" class="dark">
+<html lang="ta">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KuralFlow — Tamil Voiceover Studio | உங்க வார்த்தை, அதுக்கேத்த குரல்.</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Noto Sans Tamil, Space Grotesk & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans Tamil"', 'Inter', 'sans-serif'],
-                        display: ['"Space Grotesk"', '"Noto Sans Tamil"', 'sans-serif'],
-                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
-                    },
-                    colors: {
-                        espresso: {
-                            950: '#0D0A08',
-                            900: '#120E0B',
-                            850: '#18130F',
-                            800: '#1F1813',
-                            700: '#2E231B',
-                            600: '#423226'
-                        },
-                        gold: {
-                            300: '#FCD34D',
-                            400: '#FBBF24',
-                            500: '#F59E0B',
-                            600: '#D97706',
-                            700: '#B45309',
-                            800: '#92400E',
-                            900: '#78350F'
-                        }
-                    },
-                    boxShadow: {
-                        'gold-glow': '0 0 25px -5px rgba(245, 158, 11, 0.25)',
-                        'gold-btn': '0 8px 25px -4px rgba(217, 119, 6, 0.45)',
-                    }
-                }
+    <title>KuralFlow — Tamil AI Voiceover Studio</title>
+    <style>
+        :root {
+            --bg-espresso: #0D0A08;
+            --bg-card: #16110E;
+            --bg-elevated: #1E1713;
+            --bg-input: #0B0806;
+            --gold-primary: #F59E0B;
+            --gold-bright: #FBBF24;
+            --gold-soft: #FDE68A;
+            --gold-border: rgba(245, 158, 11, 0.24);
+            --gold-border-strong: rgba(251, 191, 36, 0.55);
+            --text-main: #FEF3C7;
+            --text-muted: rgba(254, 243, 199, 0.65);
+            --text-dim: rgba(254, 243, 199, 0.42);
+            --emerald: #10B981;
+            --rose: #F43F5E;
+            --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", "Latha", "Vijaya", sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            background-color: var(--bg-espresso);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Ambient Background Glow & Tamil Watermark Glyphs */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 18% 12%, rgba(245, 158, 11, 0.11) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(217, 119, 6, 0.09) 0%, transparent 48%),
+                var(--bg-espresso);
+        }
+
+        .watermark-glyph {
+            position: absolute;
+            font-weight: 900;
+            color: rgba(245, 158, 11, 0.035);
+            user-select: none;
+            line-height: 1;
+        }
+
+        .app-shell {
+            position: relative;
+            z-index: 1;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .app-shell {
+                padding: 24px 28px 48px;
             }
         }
-    </script>
-    <style>
-        body {
-            background-color: #0D0A08;
-            color: #F8FAFC;
-            font-family: 'Noto Sans Tamil', 'Inter', sans-serif;
-            overflow-x: hidden;
+
+        /* Top Header Bar */
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 18px;
+            background: rgba(22, 17, 14, 0.88);
+            border: 1px solid var(--gold-border);
+            border-radius: 16px;
+            margin-bottom: 22px;
         }
 
-        /* Ambient Tamil Script Watermarks */
-        .tamil-watermark {
-            position: fixed;
-            font-family: 'Noto Sans Tamil', serif;
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-emblem {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%);
+            color: #0D0A08;
+            font-weight: 900;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 18px;
             font-weight: 800;
-            color: rgba(245, 158, 11, 0.035);
-            pointer-events: none;
-            user-select: none;
-            z-index: 0;
-            text-shadow: 0 0 40px rgba(217, 119, 6, 0.06);
+            letter-spacing: -0.01em;
+            color: var(--gold-soft);
         }
 
-        /* Custom Metallic Gold Gradient */
-        .gold-gradient-text {
-            background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 50%, #D97706 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .brand-sub {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--gold-primary);
         }
 
-        .gold-gradient-bg {
-            background: linear-gradient(135deg, #F59E0B 0%, #D97706 60%, #B45309 100%);
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--gold-border);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--gold-bright);
         }
 
-        .gold-gradient-bg:hover {
-            background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 60%, #D97706 100%);
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 8px var(--emerald);
         }
 
-        /* Studio Card Border */
+        /* Hero Quick Try Banner */
+        .hero-box {
+            background: linear-gradient(145deg, rgba(30, 23, 19, 0.95), rgba(20, 15, 12, 0.96));
+            border: 1px solid var(--gold-border-strong);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        @media (min-width: 768px) {
+            .hero-box {
+                padding: 26px 28px;
+            }
+        }
+
+        .hero-kicker {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--gold-bright);
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid var(--gold-border);
+            padding: 4px 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .hero-heading {
+            font-size: clamp(22px, 4vw, 32px);
+            font-weight: 800;
+            color: #FFFBEB;
+            line-height: 1.25;
+            margin-bottom: 6px;
+        }
+
+        .hero-heading span {
+            color: var(--gold-bright);
+        }
+
+        .hero-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .quick-try-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (min-width: 768px) {
+            .quick-try-bar {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+
+        .quick-input-wrap {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: var(--bg-input);
+            border: 1px solid var(--gold-border-strong);
+            border-radius: 14px;
+            padding: 4px 8px 4px 14px;
+        }
+
+        .quick-input-wrap input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #FFFBEB;
+            font-family: var(--font-sans);
+            font-size: 15px;
+            padding: 10px 8px 10px 0;
+            min-width: 0;
+        }
+
+        .quick-input-wrap input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .translit-badge-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--gold-border-strong);
+            background: rgba(245, 158, 11, 0.18);
+            color: var(--gold-bright);
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .translit-badge-btn.off {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.15);
+            color: var(--text-dim);
+        }
+
+        /* Primary Gold CTA Button */
+        .btn-gold {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 20px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%);
+            color: #0D0A08;
+            font-family: var(--font-sans);
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.28);
+            transition: transform 0.12s ease, opacity 0.15s ease;
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            filter: brightness(1.06);
+        }
+
+        .btn-gold:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn-gold:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Main Two-Column Studio Grid */
+        .studio-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 960px) {
+            .studio-grid {
+                grid-template-columns: 1.25fr 0.95fr;
+                align-items: start;
+            }
+        }
+
+        .studio-col {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
         .studio-card {
-            background: linear-gradient(180deg, rgba(24, 19, 15, 0.94) 0%, rgba(18, 14, 11, 0.98) 100%);
-            border: 1px solid rgba(217, 119, 6, 0.24);
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+            background: var(--bg-card);
+            border: 1px solid var(--gold-border);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
         }
 
-        .studio-card:hover {
-            border-color: rgba(245, 158, 11, 0.38);
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(245, 158, 11, 0.14);
         }
 
-        /* Segmented 44.1kHz Studio Master EQ Meter */
-        .eq-segment {
-            transition: all 0.08s ease;
+        .card-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gold-bright);
         }
 
-        /* Custom Range Slider */
+        .toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chip-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 11px;
+            border-radius: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--gold-border);
+            color: var(--gold-soft);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chip-btn:hover {
+            border-color: var(--gold-border-strong);
+            background: rgba(245, 158, 11, 0.14);
+        }
+
+        /* Preset Sample Pills */
+        .preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .preset-pill {
+            padding: 6px 11px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid var(--gold-border);
+            color: var(--gold-soft);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .preset-pill:hover {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: var(--gold-bright);
+        }
+
+        /* Main Tamil Textarea */
+        .script-textarea {
+            width: 100%;
+            min-height: 170px;
+            background: var(--bg-input);
+            border: 1px solid var(--gold-border);
+            border-radius: 14px;
+            padding: 15px;
+            color: #FFFBEB;
+            font-family: var(--font-sans);
+            font-size: 16px;
+            line-height: 1.65;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .script-textarea:focus {
+            border-color: var(--gold-bright);
+        }
+
+        .editor-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 10px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+
+        .sync-notes-row {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sync-notes-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid rgba(245, 158, 11, 0.18);
+            border-radius: 10px;
+            padding: 9px 12px;
+            color: var(--text-main);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .sync-notes-input:focus {
+            border-color: var(--gold-primary);
+        }
+
+        /* 44.1kHz Studio Master Equalizer Deck */
+        .master-deck {
+            background: #0B0806;
+            border: 1px solid var(--gold-border-strong);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .master-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+
+        .tag-badge {
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid var(--gold-border);
+            color: var(--gold-bright);
+            font-weight: 700;
+        }
+
+        .eq-bars-wrap {
+            height: 54px;
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            padding: 8px 6px;
+            background: rgba(22, 17, 14, 0.8);
+            border-radius: 10px;
+            border: 1px solid rgba(245, 158, 11, 0.12);
+            margin-bottom: 12px;
+        }
+
+        .eq-bar {
+            flex: 1;
+            min-width: 3px;
+            height: 18%;
+            background: linear-gradient(to top, #D97706, #FDE68A);
+            border-radius: 3px;
+            transition: height 0.11s ease;
+        }
+
+        .scrubber-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
         input[type="range"] {
             -webkit-appearance: none;
-            background: transparent;
-        }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 16px;
-            width: 16px;
-            border-radius: 50%;
-            background: #F59E0B;
-            border: 2px solid #FEF3C7;
-            cursor: pointer;
-            margin-top: -6px;
-            box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
-        }
-        input[type="range"]::-webkit-slider-runnable-track {
+            appearance: none;
             width: 100%;
-            height: 4px;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.22);
+            outline: none;
             cursor: pointer;
-            background: #2E231B;
-            border-radius: 9999px;
         }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--gold-bright);
+            border: 2px solid #0D0A08;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+            cursor: pointer;
         }
-        ::-webkit-scrollbar-track {
-            background: #120E0B;
+
+        .transport-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #423226;
-            border-radius: 9999px;
+
+        .transport-left, .transport-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #B45309;
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--gold-border);
+            background: var(--bg-elevated);
+            color: var(--gold-soft);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .icon-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-save-wav {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 11px;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #6EE7B7;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-save-wav:disabled, .btn-share-wav:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-share-wav {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 13px;
+            border-radius: 11px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid var(--gold-border-strong);
+            color: var(--gold-bright);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Acoustic Rack & Persona Cards */
+        .section-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gold-primary);
+            margin-bottom: 8px;
+        }
+
+        .spotlight-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px;
+            border-radius: 14px;
+            background: rgba(245, 158, 11, 0.11);
+            border: 1px solid var(--gold-border-strong);
+            margin-bottom: 12px;
+        }
+
+        .spotlight-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #FBBF24, #D97706);
+            color: #0D0A08;
+            font-weight: 900;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .persona-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        @media (min-width: 480px) {
+            .persona-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .persona-btn.span-full {
+                grid-column: span 2;
+            }
+        }
+
+        .persona-btn {
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--gold-border);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .persona-btn:hover {
+            border-color: var(--gold-border-strong);
+        }
+
+        .persona-btn.active {
+            background: rgba(245, 158, 11, 0.2);
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.3);
+        }
+
+        .persona-name {
+            font-weight: 700;
+            font-size: 13px;
+            color: #FFFBEB;
+        }
+
+        .persona-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .studio-select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--gold-border);
+            border-radius: 11px;
+            padding: 10px 12px;
+            color: #FFFBEB;
+            font-family: var(--font-sans);
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .speed-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .speed-btn {
+            padding: 8px 6px;
+            border-radius: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--gold-border);
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .speed-btn.active {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: var(--gold-bright);
+            color: var(--gold-bright);
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--gold-border);
+            margin-bottom: 16px;
+        }
+
+        .switch-pill {
+            width: 44px;
+            height: 24px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            border: none;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .switch-pill.on {
+            background: var(--gold-primary);
+        }
+
+        .switch-knob {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #0D0A08;
+            transition: transform 0.2s ease;
+        }
+
+        .switch-pill.on .switch-knob {
+            transform: translateX(20px);
+        }
+
+        /* History Panel */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 290px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: 13px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--gold-border);
+        }
+
+        .history-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: #FFFBEB;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-sub {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--gold-primary);
+            margin-top: 2px;
+        }
+
+        .history-btns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .mini-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--gold-border);
+            background: var(--bg-card);
+            color: var(--gold-soft);
+        }
+
+        .mini-btn.play {
+            background: linear-gradient(135deg, #FBBF24, #D97706);
+            color: #0D0A08;
+            border: none;
+        }
+
+        .mini-btn.dl {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: rgba(16, 185, 129, 0.45);
+            color: #6EE7B7;
+        }
+
+        /* Toast Notification */
+        .toast-banner {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            left: 20px;
+            max-width: 420px;
+            margin-left: auto;
+            padding: 12px 16px;
+            border-radius: 13px;
+            background: #1F1813;
+            border: 1px solid var(--gold-bright);
+            color: #FFFBEB;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+            z-index: 999;
+            opacity: 0;
+            transform: translateY(14px);
+            pointer-events: none;
+            transition: all 0.22s ease;
+        }
+
+        .toast-banner.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2.5px solid rgba(13, 10, 8, 0.25);
+            border-top-color: #0D0A08;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col relative selection:bg-amber-500/30 selection:text-amber-200">
+<body>
+    <!-- Ambient Background & Tamil Watermarks -->
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="watermark-glyph" style="top: 4%; left: 3%; font-size: 160px;">கு</div>
+        <div class="watermark-glyph" style="top: 28%; right: 4%; font-size: 190px;">ழ்</div>
+        <div class="watermark-glyph" style="bottom: 12%; left: 8%; font-size: 170px;">அ</div>
+        <div class="watermark-glyph" style="bottom: 4%; right: 12%; font-size: 150px;">த்</div>
+    </div>
 
-    <!-- Subtle Traditional Tamil Watermarks -->
-    <div class="tamil-watermark text-[18rem] -top-12 -left-10 rotate-[-12deg]">கு</div>
-    <div class="tamil-watermark text-[16rem] top-1/3 -right-8 rotate-[10deg]">அ</div>
-    <div class="tamil-watermark text-[15rem] bottom-10 left-8 rotate-[6deg]">ழ்</div>
-    <div class="tamil-watermark text-[14rem] bottom-24 right-1/4 rotate-[-8deg]">த்</div>
-
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-    <!-- Top Brand Header -->
-    <header class="sticky top-0 z-30 border-b border-amber-500/20 bg-espresso-950/85 backdrop-blur-xl">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between">
-            <!-- Brand Emblem & Title -->
-            <div class="flex items-center gap-3.5">
-                <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full gold-gradient-bg p-[2px] shadow-gold-glow shrink-0">
-                    <div class="w-full h-full rounded-full bg-espresso-950 flex items-center justify-center border border-amber-400/40">
-                        <span class="font-bold text-lg sm:text-xl gold-gradient-text leading-none">கு</span>
-                    </div>
-                </div>
+    <div class="app-shell">
+        <!-- Top Studio Bar -->
+        <header class="topbar">
+            <div class="brand-group">
+                <div class="brand-emblem">கு</div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-white">KuralFlow</span>
-                        <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                            44.1kHz MASTER
-                        </span>
-                    </div>
-                    <p class="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.22em] text-amber-500/80 font-semibold">
-                        TAMIL VOICEOVER STUDIO
-                    </p>
+                    <div class="brand-title">KuralFlow</div>
+                    <div class="brand-sub">TAMIL AI VOICEOVER STUDIO</div>
                 </div>
             </div>
-
-            <!-- Live Status & Quick Info -->
-            <div class="flex items-center gap-3">
-                <div id="live-status-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-espresso-850 border border-amber-500/25 text-xs font-mono">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span class="text-amber-100/90 hidden sm:inline">LIVE SIGNAL</span>
-                    <span class="text-amber-400/80">ta-IN</span>
-                </div>
+            <div class="status-pill">
+                <span class="pulse-dot"></span>
+                <span>44.1kHz STUDIO MASTER • ta-IN</span>
             </div>
-        </div>
-    </header>
+        </header>
 
-    <!-- Main Container -->
-    <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-7">
-
-        <!-- 1. HERO SECTION (Matching Video 0:39) -->
-        <section class="studio-card rounded-2xl p-5 sm:p-8 relative overflow-hidden">
-            <!-- Subtle radial amber glow -->
-            <div class="absolute -top-24 -right-24 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <div class="lg:col-span-6 space-y-3">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-mono uppercase tracking-wider">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                        <span>ZERO ROBOTIC TONE • STUDIO GRADE</span>
-                    </div>
-                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-white">
-                        உங்க வார்த்தை, <span class="gold-gradient-text">அதுக்கேத்த குரல்.</span>
-                    </h1>
-                    <p class="text-sm sm:text-base text-amber-100/70 leading-relaxed">
-                        Create Tamil voiceovers for Reels, YouTube, and ads. Type in Tanglish or Tamil script and generate natural studio-ready audio in seconds.
-                    </p>
+        <!-- Hero Quick Try Banner -->
+        <section class="hero-box">
+            <div class="hero-kicker">ZERO ROBOTIC TONE • PECHU & ELAKKIYA TAMIL</div>
+            <h1 class="hero-heading">உங்க வார்த்தை, <span>அதுக்கேத்த குரல்.</span></h1>
+            <p class="hero-desc">Tanglish-ல டைப் பண்ணி Space அழுத்துங்க (எ.கா: <strong>vanakkam nanba</strong> → <strong>வணக்கம் நண்பா</strong>) — உடனே ஸ்டுடியோ குவாலிட்டி தமிழ் வாய்ஸ் ரெடி!</p>
+            <div class="quick-try-bar">
+                <div class="quick-input-wrap">
+                    <input id="hero-quick-input" type="text" placeholder="Type Tanglish (e.g. vanakkam nanba) + Space..." autocomplete="off">
+                    <button id="hero-translit-toggle" type="button" class="translit-badge-btn" title="Toggle Tanglish to Tamil">
+                        <span>அ → A</span>
+                        <span id="hero-translit-state">ON</span>
+                    </button>
                 </div>
-
-                <!-- Quick "Try Your Script" Box -->
-                <div class="lg:col-span-6 bg-espresso-950/90 border border-amber-500/30 rounded-xl p-4 sm:p-5 shadow-inner">
-                    <div class="flex items-center justify-between mb-2.5">
-                        <span class="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
-                            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
-                            Try Your Script (Quick Tanglish Preview)
-                        </span>
-                        <button id="hero-translit-toggle" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition-all" title="Toggle Tanglish to Tamil">
-                            <span>அ &rarr; A</span>
-                            <span id="hero-translit-state" class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300">ON</span>
-                        </button>
-                    </div>
-
-                    <div class="relative mb-3">
-                        <input id="hero-quick-input" type="text" 
-                            class="w-full bg-espresso-900 border border-amber-500/25 focus:border-amber-400 rounded-xl px-3.5 py-3 text-sm sm:text-base text-white placeholder:text-amber-200/30 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
-                            placeholder="Type English phonetics (e.g. vanakkam nanba + Space)..."
-                            value="வணக்கம் நண்பா! KuralFlow ஸ்டுடியோவுக்கு வரவேற்கிறோம்.">
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <button id="hero-hear-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl gold-gradient-bg text-espresso-950 font-bold text-xs sm:text-sm shadow-gold-btn transition-all active:scale-95">
-                            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
-                            <span>Hear My Script</span>
-                        </button>
-                        <button id="hero-send-to-studio" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-espresso-850 hover:bg-espresso-800 text-amber-200/80 hover:text-amber-200 border border-amber-500/20 text-xs font-medium transition-all">
-                            <span>Open in Main Studio</span>
-                            <i data-lucide="arrow-down-right" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-                </div>
+                <button id="hero-hear-btn" type="button" class="btn-gold">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    <span>Hear My Script</span>
+                </button>
             </div>
         </section>
 
-        <!-- 2 & 3. MAIN WORKSPACE: TAMIL SCRIPT EDITOR + VOICE & ACOUSTIC RACK -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- LEFT COLUMN: MAIN TAMIL SCRIPT EDITOR (7 Cols) -->
-            <div class="lg:col-span-7 flex flex-col gap-6">
-                
+        <!-- Main Studio Two-Column Grid -->
+        <main class="studio-grid">
+            <!-- Left Column: Tamil Script Editor & 44.1kHz Studio Master -->
+            <div class="studio-col">
                 <!-- Script Editor Card -->
-                <div class="studio-card rounded-2xl p-5 flex flex-col flex-1">
-                    <!-- Top Toolbar -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-amber-500/15">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                                <i data-lucide="file-text" class="w-4 h-4"></i>
-                                TAMIL SCRIPT
-                            </span>
-                            <!-- Tanglish Phonetic Toggle -->
-                            <button id="main-translit-toggle" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/25 transition-all">
-                                <span>அ &rarr; A</span>
-                                <span id="main-translit-badge" class="text-[10px] px-1.5 rounded bg-emerald-500/20 text-emerald-300">ON</span>
-                            </button>
+                <section class="studio-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                            <span>TAMIL SCRIPT EDITOR</span>
                         </div>
-
-                        <div class="flex items-center gap-2">
-                            <!-- Auto-Tune Button -->
-                            <button id="auto-tune-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-all active:scale-95" title="Improves natural spoken Tamil cadence & pauses">
-                                <i data-lucide="wand-2" class="w-3.5 h-3.5 text-amber-400"></i>
-                                <span>Auto-Tune</span>
+                        <div class="toolbar-actions">
+                            <button id="main-translit-toggle" type="button" class="translit-badge-btn" title="Toggle Live Tanglish to Tamil">
+                                <span>அ → A</span>
+                                <span id="main-translit-state">ON</span>
                             </button>
-                            <!-- Clear Button -->
-                            <button id="clear-script-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-espresso-850 hover:bg-rose-950/60 text-amber-200/70 hover:text-rose-300 border border-amber-500/15 transition-all">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                <span>Clear</span>
+                            <button id="casual-rewrite-btn" type="button" class="chip-btn" title="Convert formal Tamil to natural spoken Tamil">
+                                ✨ பேச்சுத் தமிழ்
+                            </button>
+                            <button id="clear-script-btn" type="button" class="chip-btn" title="Clear Script">
+                                Clear
                             </button>
                         </div>
                     </div>
 
-                    <!-- Sample Script Presets Bar -->
-                    <div class="mb-3">
-                        <div class="text-[11px] font-mono uppercase tracking-wider text-amber-200/50 mb-2">
-                            STUDIO PRESETS (TAP TO LOAD):
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <button type="button" data-preset="promo" class="preset-btn text-left px-3 py-2 rounded-xl bg-espresso-900/90 hover:bg-amber-500/15 border border-amber-500/20 hover:border-amber-500/45 transition-all">
-                                <div class="text-xs font-bold text-amber-300 truncate">01 • KuralFlow Promo (Casual)</div>
-                                <div class="text-[11px] text-amber-100/50 truncate">அட! இது எல்லாமே KuralFlow AI...</div>
-                            </button>
-                            <button type="button" data-preset="heritage" class="preset-btn text-left px-3 py-2 rounded-xl bg-espresso-900/90 hover:bg-amber-500/15 border border-amber-500/20 hover:border-amber-500/45 transition-all">
-                                <div class="text-xs font-bold text-amber-300 truncate">02 • Heritage Storytelling (Elakkiya)</div>
-                                <div class="text-[11px] text-amber-100/50 truncate">ஆயிரம் ஆண்டுகள் கடந்தும்...</div>
-                            </button>
-                            <button type="button" data-preset="commercial" class="preset-btn text-left px-3 py-2 rounded-xl bg-espresso-900/90 hover:bg-amber-500/15 border border-amber-500/20 hover:border-amber-500/45 transition-all">
-                                <div class="text-xs font-bold text-amber-300 truncate">03 • Commercial Ad (Festive Promo)</div>
-                                <div class="text-[11px] text-amber-100/50 truncate">அக்ஷய திருதியை மெகா ஆஃபர்...</div>
-                            </button>
-                            <button type="button" data-preset="unboxing" class="preset-btn text-left px-3 py-2 rounded-xl bg-espresso-900/90 hover:bg-amber-500/15 border border-amber-500/20 hover:border-amber-500/45 transition-all">
-                                <div class="text-xs font-bold text-amber-300 truncate">04 • Tech Unboxing Reel (Pechu Tamil)</div>
-                                <div class="text-[11px] text-amber-100/50 truncate">Guys! இது புது போன் அன்பாக்ஸிங்...</div>
-                            </button>
-                        </div>
+                    <!-- Quick Sample Presets -->
+                    <div class="preset-row">
+                        <button type="button" class="preset-pill" data-preset="reel">🎬 Tech Reel Hook</button>
+                        <button type="button" class="preset-pill" data-preset="heritage">🪔 இலக்கியத் தமிழ்</button>
+                        <button type="button" class="preset-pill" data-preset="promo">👑 Festive Ad Promo</button>
                     </div>
 
-                    <!-- Main Textarea -->
-                    <div class="relative flex-1 flex flex-col">
-                        <textarea id="main-script-textarea" rows="7" maxlength="1000"
-                            class="w-full flex-1 bg-espresso-950/90 border border-amber-500/25 focus:border-amber-400 rounded-xl p-4 text-base sm:text-lg leading-relaxed text-amber-50 placeholder:text-amber-200/25 focus:outline-none focus:ring-2 focus:ring-amber-500/20 resize-none transition-all"
-                            placeholder="Type Tanglish (e.g. vanakkam nanba, epdi irukinga + Space) or paste Tamil script here...">அட! இது எல்லாமே KuralFlow AI பண்ணின வாய்ஸ் தான் பா! ரீல்ஸ், யூடியூப், விளம்பரம் — எதுவா இருந்தாலும் சரி, Tanglish-ல டைப் பண்ணாலே போதும்!</textarea>
-                        
-                        <!-- Auto-Tune Loading Overlay -->
-                        <div id="autotune-overlay" class="hidden absolute inset-0 bg-espresso-950/85 backdrop-blur-sm rounded-xl flex flex-col items-center justify-center gap-2.5 z-10">
-                            <div class="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
-                            <span class="text-xs font-mono text-amber-300">AUTO-TUNING TAMIL CADENCE & PAUSES...</span>
-                        </div>
+                    <textarea id="main-script-textarea" class="script-textarea" placeholder="இங்கே உங்கள் தமிழ் ஸ்கிரிப்டை டைப் செய்யவும் அல்லது Tanglish-ல் டைப் செய்து Space அழுத்தவும்...">Guys! இந்த புது போன் அன்பாக்ஸிங் பாருங்க! வேற லெவல் டிசைன், செம கேமரா — மிஸ் பண்ணாதீங்க!</textarea>
+
+                    <div class="editor-footer">
+                        <span>Tip: Type Tanglish + Space for instant Tamil script</span>
+                        <span id="char-counter">84 chars • ~5s</span>
                     </div>
 
-                    <!-- Live Tanglish Hint & Character Counter -->
-                    <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span class="text-amber-200/50 flex items-center gap-1.5">
-                            <i data-lucide="keyboard" class="w-3.5 h-3.5 text-amber-500"></i>
-                            <span>Press <kbd class="px-1.5 py-0.5 rounded bg-espresso-800 border border-amber-500/25 font-mono text-[10px] text-amber-300">Space</kbd> after Tanglish words (e.g. <code class="text-amber-400">vanakkam</code> &rarr; வணக்கம்)</span>
-                        </span>
-                        <span id="script-char-counter" class="font-mono font-semibold text-amber-400">0 / 1000 chars</span>
-                    </div>
-
-                    <!-- Style Notes Input -->
-                    <div class="mt-4 pt-3.5 border-t border-amber-500/15">
-                        <label for="style-notes-input" class="block text-[11px] font-mono uppercase tracking-wider text-amber-300/80 mb-1.5">
-                            STYLE NOTES (DELIVERY DIRECTION)
+                    <div class="sync-notes-row">
+                        <label for="style-notes-input" style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">
+                            SYNC NOTES (Optional delivery direction)
                         </label>
-                        <input id="style-notes-input" type="text"
-                            class="w-full bg-espresso-950/80 border border-amber-500/20 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 placeholder:text-amber-200/30 focus:outline-none"
-                            placeholder="Optional delivery note (e.g. 'Pronounce brand name slowly', 'Add excited pause after அட!')">
+                        <input id="style-notes-input" type="text" class="sync-notes-input" placeholder="e.g. Energetic YouTube intro, pause after exclamation...">
                     </div>
-                </div>
+                </section>
 
-                <!-- 4. STUDIO MASTER AUDIO PLAYER & 44.1kHz EQUALIZER -->
-                <div class="studio-card rounded-2xl p-5">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500" id="master-led"></span>
-                            <span class="text-xs font-mono font-bold tracking-wider uppercase text-amber-300">
-                                44.1kHz STUDIO MASTER • <span id="master-voice-tag">KARTHIK</span>
-                            </span>
+                <!-- 44.1kHz Studio Master Output Card -->
+                <section class="studio-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
+                            <span>44.1kHz STUDIO MASTER</span>
                         </div>
-                        <span id="master-engine-tag" class="text-[11px] font-mono px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                            READY
-                        </span>
-                    </div>
-
-                    <!-- Segmented Equalizer Meter (Matching Video Bars) -->
-                    <div id="segmented-eq-bar" class="h-14 bg-espresso-950 border border-amber-500/25 rounded-xl px-3 py-2.5 flex items-end justify-between gap-1 mb-4 overflow-hidden">
-                        <!-- 36 Segmented LED Bars generated via JS -->
-                    </div>
-
-                    <!-- Scrubber Timeline -->
-                    <div class="flex items-center gap-3 mb-4">
-                        <span id="time-current" class="text-xs font-mono text-amber-200/70 w-10 text-right">0:00</span>
-                        <input type="range" id="master-scrubber" min="0" max="100" value="0" disabled class="flex-1 disabled:opacity-40">
-                        <span id="time-total" class="text-xs font-mono text-amber-200/70 w-10">0:00</span>
-                    </div>
-
-                    <!-- Transport & Export Buttons -->
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-2">
-                            <button id="master-play-btn" type="button" disabled class="w-11 h-11 rounded-xl gold-gradient-bg disabled:opacity-40 text-espresso-950 flex items-center justify-center shadow-gold-btn transition-all active:scale-95">
-                                <i data-lucide="play" id="master-play-icon" class="w-5 h-5 fill-current"></i>
-                                <i data-lucide="pause" id="master-pause-icon" class="w-5 h-5 fill-current hidden"></i>
-                            </button>
-                            <button id="master-replay-btn" type="button" disabled class="p-3 rounded-xl bg-espresso-850 hover:bg-espresso-800 disabled:opacity-40 text-amber-200 border border-amber-500/20 transition-all" title="Replay">
-                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-
-                        <div class="flex items-center gap-2">
-                            <button id="download-wav-btn" type="button" disabled class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 disabled:opacity-40 text-emerald-300 border border-emerald-500/40 text-xs font-mono font-bold transition-all">
-                                <i data-lucide="download" class="w-4 h-4"></i>
-                                <span>EXPORT .WAV</span>
-                            </button>
-                            <button id="download-mp3-btn" type="button" disabled class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 text-amber-300 border border-amber-500/35 text-xs font-mono font-bold transition-all">
-                                <i data-lucide="file-audio" class="w-4 h-4"></i>
-                                <span>.MP3</span>
-                            </button>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span id="master-voice-tag" class="tag-badge">KARTHIK</span>
+                            <span id="master-engine-tag" class="tag-badge" style="color: #6EE7B7; border-color: rgba(16,185,129,0.4);">READY</span>
                         </div>
                     </div>
-                </div>
+
+                    <div class="master-deck">
+                        <div class="master-meta">
+                            <span style="color: var(--gold-bright); font-weight: 700;">LIVE SIGNAL • 16-BIT PCM WAV</span>
+                            <span id="playback-rate-label" style="color: var(--text-muted);">1.00x SPEED</span>
+                        </div>
+
+                        <!-- 36-Bar Studio Equalizer -->
+                        <div id="eq-bars-container" class="eq-bars-wrap" aria-hidden="true"></div>
+
+                        <!-- Scrubber -->
+                        <div class="scrubber-row">
+                            <span id="time-current">0:00</span>
+                            <input id="master-scrubber" type="range" min="0" max="100" value="0" disabled>
+                            <span id="time-total">0:00</span>
+                        </div>
+
+                        <!-- Transport & Save .WAV Controls -->
+                        <div class="transport-row">
+                            <div class="transport-left">
+                                <button id="master-play-btn" type="button" class="btn-gold" style="padding: 10px 14px;" disabled title="Play / Pause">
+                                    <svg id="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                    <svg id="icon-pause" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                                </button>
+                                <button id="master-replay-btn" type="button" class="icon-btn" disabled title="Replay from start">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                </button>
+                            </div>
+
+                            <div class="transport-right">
+                                <button id="download-wav-btn" type="button" class="btn-save-wav" disabled>
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                    <span>SAVE .WAV</span>
+                                </button>
+                                <button id="share-audio-btn" type="button" class="btn-share-wav" disabled>
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                                    <span>SHARE</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </div>
 
-            <!-- RIGHT COLUMN: VOICE & ACOUSTIC RACK (5 Cols) -->
-            <div class="lg:col-span-5 flex flex-col gap-6">
-                
-                <div class="studio-card rounded-2xl p-5 space-y-5">
-                    <!-- Rack Header -->
-                    <div class="flex items-center justify-between pb-3 border-b border-amber-500/15">
+            <!-- Right Column: Voice & Acoustic Rack + Saved History -->
+            <div class="studio-col">
+                <section class="studio-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                            <span>VOICE & ACOUSTIC RACK</span>
+                        </div>
+                        <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">5 NEURAL VOICES</span>
+                    </div>
+
+                    <!-- 1. Active Persona Spotlight & Grid -->
+                    <div class="section-label"><span>1. SELECT TAMIL VOICE PERSONA</span></div>
+                    <div class="spotlight-box">
+                        <div id="spotlight-avatar" class="spotlight-avatar">K</div>
                         <div>
-                            <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-amber-400">
-                                VOICE & ACOUSTIC RACK
-                            </h2>
-                            <p class="text-[11px] font-mono text-amber-200/50">Tamil Neural Engine - ta-IN</p>
-                        </div>
-                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25">
-                            5 PERSONAS
-                        </span>
-                    </div>
-
-                    <!-- 1. Active Voice Selector -->
-                    <div class="space-y-2.5">
-                        <label class="block text-[11px] font-mono uppercase tracking-wider text-amber-300/80">
-                            1. ACTIVE VOICE PERSONA
-                        </label>
-                        
-                        <!-- Active Persona Spotlight Box -->
-                        <div id="active-persona-spotlight" class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/50 flex items-start gap-3">
-                            <div id="spotlight-avatar" class="w-10 h-10 rounded-xl gold-gradient-bg text-espresso-950 font-display font-extrabold text-base flex items-center justify-center shrink-0">
-                                K
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span id="spotlight-name" class="font-bold text-sm text-amber-200 truncate">Karthik — Chennai Casual / Reel Hook</span>
-                                </div>
-                                <p id="spotlight-desc" class="text-xs text-amber-100/70 mt-0.5 leading-snug">
-                                    Natural Chennai casual voice for high-retention Reels and Vlogs
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Persona Pills Grid -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="persona-list">
-                            <button type="button" data-persona="karthik" class="persona-btn active text-left px-3 py-2.5 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-200 transition-all">
-                                <div class="font-bold text-xs">Karthik <span class="text-[10px] font-normal text-amber-300/80">(Male)</span></div>
-                                <div class="text-[10px] text-amber-100/60 truncate">Chennai Casual / Reel</div>
-                            </button>
-                            <button type="button" data-persona="vignesh" class="persona-btn text-left px-3 py-2.5 rounded-xl bg-espresso-900 border border-amber-500/20 hover:border-amber-500/45 text-amber-100/80 transition-all">
-                                <div class="font-bold text-xs">Vignesh <span class="text-[10px] font-normal text-amber-300/60">(Male)</span></div>
-                                <div class="text-[10px] text-amber-100/50 truncate">Commercial & Ad Promo</div>
-                            </button>
-                            <button type="button" data-persona="kavya" class="persona-btn text-left px-3 py-2.5 rounded-xl bg-espresso-900 border border-amber-500/20 hover:border-amber-500/45 text-amber-100/80 transition-all">
-                                <div class="font-bold text-xs">Kavya <span class="text-[10px] font-normal text-amber-300/60">(Female)</span></div>
-                                <div class="text-[10px] text-amber-100/50 truncate">Elakkiya & Storytelling</div>
-                            </button>
-                            <button type="button" data-persona="nila" class="persona-btn text-left px-3 py-2.5 rounded-xl bg-espresso-900 border border-amber-500/20 hover:border-amber-500/45 text-amber-100/80 transition-all">
-                                <div class="font-bold text-xs">Nila <span class="text-[10px] font-normal text-amber-300/60">(Female)</span></div>
-                                <div class="text-[10px] text-amber-100/50 truncate">Soft Conversational</div>
-                            </button>
-                            <button type="button" data-persona="subha" class="persona-btn sm:col-span-2 text-left px-3 py-2.5 rounded-xl bg-espresso-900 border border-amber-500/20 hover:border-amber-500/45 text-amber-100/80 transition-all">
-                                <div class="font-bold text-xs">Subha <span class="text-[10px] font-normal text-amber-300/60">(Female)</span></div>
-                                <div class="text-[10px] text-amber-100/50 truncate">Clear Presenter • Studio-grade female voice for tutorials & news</div>
-                            </button>
+                            <div id="spotlight-name" style="font-weight: 800; font-size: 14px; color: var(--gold-soft);">Karthik — Chennai Casual / Reel Hook</div>
+                            <div id="spotlight-desc" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Natural Chennai casual male voice for high-retention Reels and Vlogs</div>
                         </div>
                     </div>
 
-                    <!-- 2. Emotion / Cadence & Intensity Slider -->
-                    <div class="space-y-2.5 pt-2 border-t border-amber-500/15">
-                        <label for="emotion-select" class="block text-[11px] font-mono uppercase tracking-wider text-amber-300/80">
-                            2. SELECT EMOTION / CADENCE
-                        </label>
-                        <select id="emotion-select" class="w-full bg-espresso-950 border border-amber-500/25 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 font-medium focus:outline-none">
-                            <option value="Conversational / Natural">CONVERSATIONAL / NATURAL (பேச்சுத் தமிழ்)</option>
-                            <option value="Energetic / Reel Hook">ENERGETIC / REEL HOOK (உற்சாகமான தொனி)</option>
-                            <option value="Heritage / Storytelling">HERITAGE / STORYTELLING (இலக்கிய நடை)</option>
-                            <option value="Commercial / Promo">COMMERCIAL / PROMO (விளம்பர குரல்)</option>
-                            <option value="Calm / Emotional">CALM / EMOTIONAL (அமைதியான உணர்வு)</option>
+                    <div id="persona-list" class="persona-grid">
+                        <button type="button" class="persona-btn active" data-persona="karthik">
+                            <div class="persona-name">Karthik • Male (Puck)</div>
+                            <div class="persona-meta">Chennai Casual / Reel Hook</div>
+                        </button>
+                        <button type="button" class="persona-btn" data-persona="vignesh">
+                            <div class="persona-name">Vignesh • Male (Charon)</div>
+                            <div class="persona-meta">Deep Commercial Promo</div>
+                        </button>
+                        <button type="button" class="persona-btn" data-persona="kavya">
+                            <div class="persona-name">Kavya • Female (Kore)</div>
+                            <div class="persona-meta">Warm Storytelling / Elakkiya</div>
+                        </button>
+                        <button type="button" class="persona-btn" data-persona="nila">
+                            <div class="persona-name">Nila • Female (Aoede)</div>
+                            <div class="persona-meta">Soft Conversational</div>
+                        </button>
+                        <button type="button" class="persona-btn span-full" data-persona="subha">
+                            <div class="persona-name">Subha • Female (Zephyr)</div>
+                            <div class="persona-meta">Energetic & Expressive Studio Presenter</div>
+                        </button>
+                    </div>
+
+                    <!-- 2. Emotion & Intensity -->
+                    <div class="control-group">
+                        <div class="section-label">
+                            <span>2. EMOTION & INTENSITY</span>
+                            <span id="intensity-val" style="color: var(--gold-bright);">80%</span>
+                        </div>
+                        <select id="emotion-select" class="studio-select" style="margin-bottom: 10px;">
+                            <option value="Conversational / Natural">Conversational / Natural (இயல்பான பேச்சு)</option>
+                            <option value="Energetic / Reel Hook">Energetic / Reel Hook (உற்சாகமான)</option>
+                            <option value="Heritage / Storytelling">Heritage / Storytelling (கதைசொல்லல்)</option>
+                            <option value="Commercial / Promo">Commercial / Promo (விளம்பர குரல்)</option>
+                            <option value="Calm / Explainer">Calm / Explainer (தெளிவான விளக்கம்)</option>
                         </select>
+                        <input id="intensity-slider" type="range" min="20" max="100" value="80">
+                    </div>
 
-                        <!-- Intensity Slider -->
-                        <div class="pt-1">
-                            <div class="flex items-center justify-between text-xs mb-1.5">
-                                <span class="text-amber-200/70">Intensity</span>
-                                <span id="intensity-label" class="font-mono font-bold text-amber-400">80%</span>
-                            </div>
-                            <input type="range" id="intensity-slider" min="0" max="100" value="80" class="w-full">
+                    <!-- 3. Speed Selector -->
+                    <div class="control-group">
+                        <div class="section-label"><span>3. DELIVERY SPEED</span></div>
+                        <div id="speed-selector" class="speed-grid">
+                            <button type="button" class="speed-btn active" data-speed="auto" data-rate="1.0">Auto</button>
+                            <button type="button" class="speed-btn" data-speed="slow" data-rate="0.88">0.88x Slow</button>
+                            <button type="button" class="speed-btn" data-speed="medium" data-rate="1.05">1.05x Med</button>
+                            <button type="button" class="speed-btn" data-speed="fast" data-rate="1.2">1.20x Fast</button>
                         </div>
                     </div>
 
-                    <!-- 3. Speed Controls & Breath Clean Toggle -->
-                    <div class="space-y-2.5 pt-2 border-t border-amber-500/15">
-                        <div class="flex items-center justify-between">
-                            <label class="text-[11px] font-mono uppercase tracking-wider text-amber-300/80">
-                                3. SELECT SPEED
-                            </label>
-                            <!-- Breath Clean Toggle Switch -->
-                            <button id="breath-clean-btn" type="button" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono font-semibold transition-all">
-                                <i data-lucide="wind" class="w-3 h-3"></i>
-                                <span>Breath Clean</span>
-                                <span id="breath-clean-state" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                            </button>
-                        </div>
-
-                        <div class="grid grid-cols-4 gap-2" id="speed-pills">
-                            <button type="button" data-speed="auto" data-rate="1.0" class="speed-pill active py-2 px-2 rounded-xl text-xs font-mono font-bold bg-amber-500/20 border border-amber-400 text-amber-300 transition-all">
-                                Auto
-                            </button>
-                            <button type="button" data-speed="slow" data-rate="0.85" class="speed-pill py-2 px-2 rounded-xl text-xs font-mono font-medium bg-espresso-900 border border-amber-500/20 text-amber-100/70 hover:border-amber-500/40 transition-all">
-                                Slow
-                            </button>
-                            <button type="button" data-speed="medium" data-rate="1.0" class="speed-pill py-2 px-2 rounded-xl text-xs font-mono font-medium bg-espresso-900 border border-amber-500/20 text-amber-100/70 hover:border-amber-500/40 transition-all">
-                                Medium
-                            </button>
-                            <button type="button" data-speed="fast" data-rate="1.2" class="speed-pill py-2 px-2 rounded-xl text-xs font-mono font-medium bg-espresso-900 border border-amber-500/20 text-amber-100/70 hover:border-amber-500/40 transition-all">
-                                Fast
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 4. Dialect Selector -->
-                    <div class="space-y-2 pt-2 border-t border-amber-500/15">
-                        <label for="dialect-select" class="block text-[11px] font-mono uppercase tracking-wider text-amber-300/80">
-                            4. SELECT DIALECT (OPTIONAL)
-                        </label>
-                        <select id="dialect-select" class="w-full bg-espresso-950 border border-amber-500/25 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 focus:outline-none">
-                            <option value="AI Auto (Optional)">AI Auto (Optional)</option>
-                            <option value="Chennai Casual">Chennai Casual (சென்னை தமிழ்)</option>
-                            <option value="Kongu Tamil">Kongu Tamil (கொங்கு தமிழ்)</option>
-                            <option value="Madurai">Madurai (மதுரை தமிழ்)</option>
-                            <option value="Neutral Standard">Neutral Standard (பொதுத் தமிழ்)</option>
+                    <!-- 4. Dialect & Breath Clean -->
+                    <div class="control-group">
+                        <div class="section-label"><span>4. TAMIL DIALECT</span></div>
+                        <select id="dialect-select" class="studio-select">
+                            <option value="AI Auto (Optional)">AI Auto (Natural Spoken Tamil)</option>
+                            <option value="Chennai Casual">Chennai Casual (மெட்ராஸ் தமிழ்)</option>
+                            <option value="Coimbatore / Kongu">Coimbatore / Kongu (கொங்கு தமிழ்)</option>
+                            <option value="Madurai / Southern">Madurai / Southern (மதுரை தமிழ்)</option>
+                            <option value="Elakkiya / Literary">Elakkiya / Literary (இலக்கியத் தமிழ்)</option>
                         </select>
                     </div>
 
-                    <!-- Primary CTA Button: GENERATE AUDIO -->
-                    <button id="generate-audio-btn" type="button" class="w-full py-4 px-6 rounded-xl gold-gradient-bg text-espresso-950 font-display font-extrabold text-sm sm:text-base tracking-wide shadow-gold-btn flex items-center justify-center gap-2.5 transition-all active:scale-[0.99] disabled:opacity-60">
-                        <i data-lucide="sparkles" id="gen-btn-icon" class="w-5 h-5"></i>
-                        <div id="gen-btn-spinner" class="hidden w-5 h-5 border-2 border-espresso-950 border-t-transparent rounded-full animate-spin"></div>
+                    <div class="toggle-row">
+                        <div>
+                            <div style="font-size: 13px; font-weight: 700; color: #FFFBEB;">Breath Clean Filter</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Suppresses harsh inhale artifacts</div>
+                        </div>
+                        <button id="breath-clean-btn" type="button" class="switch-pill on" aria-pressed="true">
+                            <span class="switch-knob"></span>
+                        </button>
+                    </div>
+
+                    <!-- Generate Audio Action Button -->
+                    <button id="generate-audio-btn" type="button" class="btn-gold" style="width: 100%; padding: 15px; font-size: 15px;">
+                        <svg id="gen-btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        <span id="gen-btn-spinner" class="spinner hidden"></span>
                         <span id="gen-btn-label">GENERATE AUDIO</span>
                     </button>
-                </div>
+                </section>
 
-                <!-- HISTORY PANEL (Matching Video 0:45) -->
-                <div class="studio-card rounded-2xl p-5 flex flex-col">
-                    <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-amber-500/15">
-                        <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-                            <i data-lucide="history" class="w-3.5 h-3.5"></i>
-                            HISTORY
-                        </span>
-                        <span id="history-saved-badge" class="text-[11px] font-mono text-amber-200/50">2 saved</span>
+                <!-- Persistent History Card -->
+                <section class="studio-card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span>SAVED TAKES HISTORY</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span id="history-saved-badge" style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">0 saved</span>
+                            <button id="clear-history-btn" type="button" class="chip-btn" style="padding: 4px 8px; font-size: 11px;">Clear</button>
+                        </div>
                     </div>
-
-                    <div id="history-items-container" class="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
-                        <!-- Populated dynamically with preloaded studio samples + new generations -->
-                    </div>
-                </div>
-
+                    <div id="history-items-container" class="history-list"></div>
+                </section>
             </div>
-        </div>
-    </main>
+        </main>
+    </div>
 
-    <!-- Footer -->
-    <footer class="relative z-10 border-t border-amber-500/15 bg-espresso-950/90 py-4 px-4 text-center text-xs text-amber-200/45 font-mono">
-        KURALFLOW TAMIL VOICEOVER STUDIO • 44.1kHz NEURAL ENGINE (ta-IN)
-    </footer>
-
-    <!-- Hidden Audio Element -->
-    <audio id="studio-audio-element" class="hidden"></audio>
+    <audio id="studio-audio-player" preload="auto"></audio>
+    <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
 
     <script>
-        // Initialize Lucide Icons
-        lucide.createIcons();
-
-        // Runtime API Key (Automatically injected if available in host environment)
+    document.addEventListener('DOMContentLoaded', function () {
         const apiKey = "";
-        const TEXT_MODEL = "gemini-3-flash-preview";
         const TTS_MODEL = "gemini-2.5-flash-preview-tts";
+        const STORAGE_KEY = "kuralflow_studio_history_v3";
 
-        // --- 1. VOICE PERSONA DEFINITIONS ---
+        // 1. Voice Persona Configurations
         const VOICE_PERSONAS = {
             karthik: {
                 id: 'karthik',
                 name: 'Karthik',
+                gender: 'male',
                 title: 'Karthik — Chennai Casual / Reel Hook',
-                desc: 'Natural Chennai casual voice for high-retention Reels and Vlogs',
+                desc: 'Natural Chennai casual male voice for high-retention Reels and Vlogs',
                 geminiVoice: 'Puck',
-                pitch: 0.98,
-                rateOffset: 1.02,
+                stylePrompt: 'Speak like a friendly, energetic young Chennai Tamil male content creator. Natural casual spoken Tamil (பேச்சுத் தமிழ்), crisp delivery, zero robotic tone.',
+                pitch: 0.90,
+                rateOffset: 1.04,
+                baseFreq: 128,
                 avatar: 'K'
             },
             vignesh: {
                 id: 'vignesh',
                 name: 'Vignesh',
-                title: 'Vignesh — Commercial & Ad Promo',
-                desc: 'Punchy, energetic promo voice for retail ads & trailers',
-                geminiVoice: 'Fenrir',
-                pitch: 0.92,
-                rateOffset: 1.05,
+                gender: 'male',
+                title: 'Vignesh — Deep Commercial Promo',
+                desc: 'Deep, authoritative male promo voice for retail ads & trailers',
+                geminiVoice: 'Charon',
+                stylePrompt: 'Speak with a deep, confident, resonant Tamil male commercial voiceover tone, like a high-end TV and cinema promo narrator.',
+                pitch: 0.78,
+                rateOffset: 0.96,
+                baseFreq: 104,
                 avatar: 'V'
             },
             kavya: {
                 id: 'kavya',
                 name: 'Kavya',
-                title: 'Kavya — Elakkiya & Storytelling',
+                gender: 'female',
+                title: 'Kavya — Warm Storytelling / Elakkiya',
                 desc: 'Warm, expressive female cadence for heritage & narration',
-                geminiVoice: 'Aoede',
-                pitch: 1.08,
-                rateOffset: 0.95,
+                geminiVoice: 'Kore',
+                stylePrompt: 'Speak like a warm, expressive Tamil female storyteller with clear diction, emotional depth, and graceful pauses.',
+                pitch: 1.15,
+                rateOffset: 0.94,
+                baseFreq: 215,
                 avatar: 'K'
             },
             nila: {
                 id: 'nila',
                 name: 'Nila',
+                gender: 'female',
                 title: 'Nila — Soft Conversational',
-                desc: 'Friendly, modern Tamil voice for lifestyle & explainers',
-                geminiVoice: 'Kore',
-                pitch: 1.12,
+                desc: 'Breezy, friendly modern Tamil female voice for lifestyle & explainers',
+                geminiVoice: 'Aoede',
+                stylePrompt: 'Speak in a soft, breezy, natural conversational Tamil female voice as if talking warmly to a close friend.',
+                pitch: 1.24,
                 rateOffset: 1.0,
+                baseFreq: 235,
                 avatar: 'N'
             },
             subha: {
                 id: 'subha',
                 name: 'Subha',
-                title: 'Subha — Clear Presenter',
-                desc: 'Crisp, studio-grade female voice for tutorials & news',
-                geminiVoice: 'Leda',
-                pitch: 1.04,
-                rateOffset: 0.98,
+                gender: 'female',
+                title: 'Subha — Energetic & Expressive',
+                desc: 'Bright, lively studio-grade female voice for tutorials & reels',
+                geminiVoice: 'Zephyr',
+                stylePrompt: 'Speak with a bright, upbeat, expressive Tamil female presenter voice with clear articulation and lively energy.',
+                pitch: 1.32,
+                rateOffset: 1.05,
+                baseFreq: 255,
                 avatar: 'S'
             }
         };
 
-        // --- 2. SAMPLE SCRIPT PRESETS ---
-        const SCRIPT_PRESETS = {
-            promo: {
-                text: "அட! இது எல்லாமே KuralFlow AI பண்ணின வாய்ஸ் தான் பா! ரீல்ஸ், யூடியூப், விளம்பரம் — எதுவா இருந்தாலும் சரி, Tanglish-ல டைப் பண்ணாலே போதும்!",
-                persona: 'karthik',
-                emotion: 'Conversational / Natural',
-                dialect: 'Chennai Casual'
-            },
-            heritage: {
-                text: "ஆயிரம் ஆண்டுகள் கடந்தும், இந்தக் கோவில் தூண்கள் நம் வரலாற்றைப் பேசுகின்றன!",
-                persona: 'kavya',
-                emotion: 'Heritage / Storytelling',
-                dialect: 'Neutral Standard'
-            },
-            commercial: {
-                text: "அக்ஷய திருதியை மெகா ஆஃபர்! செய்கூலி, சேதாரம் இல்லை — இன்றே வாருங்கள்!",
-                persona: 'vignesh',
-                emotion: 'Commercial / Promo',
-                dialect: 'Neutral Standard'
-            },
-            unboxing: {
-                text: "Guys! இது புது போன் அன்பாக்ஸிங் பாருங்க! வேற லெவல் டிசைன், செம கேமரா — மிஸ் பண்ணாதீங்க!",
-                persona: 'karthik',
-                emotion: 'Energetic / Reel Hook',
-                dialect: 'Chennai Casual'
-            }
+        const SAMPLE_PRESETS = {
+            reel: 'Guys! இந்த புது போன் அன்பாக்ஸிங் பாருங்க! வேற லெவல் டிசைன், செம கேமரா — மிஸ் பண்ணாதீங்க!',
+            heritage: 'ஆயிரம் ஆண்டுகள் கடந்தும், இந்தக் கோவில் தீபங்கள் நம் வரலாற்றைப் பேசுகின்றன!',
+            promo: 'அக்ஷய திருதியை மெகா ஆஃபர்! அழகிய தங்க நகைகளுக்கு செய்கூலி, சேதாரம் இல்லை — இன்றே வாருங்கள்!'
         };
 
-        // --- 3. TANGLISH-TO-TAMIL PHONETIC TRANSLITERATION ENGINE ---
-        const TANGLISH_DICTIONARY = {
+        // 2. Tanglish -> Tamil Phonetic Transliteration Engine
+        const PHRASE_DICT = {
             'vanakkam': 'வணக்கம்',
             'nanba': 'நண்பா',
             'nanbargale': 'நண்பர்களே',
-            'epdi': 'எப்படி',
             'eppadi': 'எப்படி',
-            'irukinga': 'இருக்கீங்க',
             'irukkeenga': 'இருக்கீங்க',
-            'iruku': 'இருக்கு',
-            'irukku': 'இருக்கு',
+            'irukinga': 'இருக்கீங்க',
             'nalla': 'நல்லா',
+            'irukken': 'இருக்கேன்',
             'super': 'சூப்பர்',
-            'supera': 'சூப்பரா',
             'sema': 'செம',
-            'semma': 'செம்ம',
             'vera': 'வேற',
             'level': 'லெவல்',
+            'paarunga': 'பாருங்க',
+            'parunga': 'பாருங்க',
+            'kural': 'குரல்',
+            'tamil': 'தமிழ்',
+            'thamizh': 'தமிழ்',
+            'voice': 'வாய்ஸ்',
             'unga': 'உங்க',
             'ungal': 'உங்கள்',
-            'varthai': 'வார்த்தை',
-            'vaarththai': 'வார்த்தை',
-            'kural': 'குரல்',
-            'ada': 'அட',
-            'ithu': 'இது',
-            'idhu': 'இது',
-            'ellame': 'எல்லாமே',
-            'panna': 'பண்ண',
-            'pannina': 'பண்ணின',
-            'voice': 'வாய்ஸ்',
-            'thaan': 'தான்',
-            'than': 'தான்',
-            'pa': 'பா',
-            'reels': 'ரீல்ஸ்',
-            'youtube': 'யூடியூப்',
-            'vilambaram': 'விளம்பரம்',
-            'ethuva': 'எதுவா',
-            'irunthalum': 'இருந்தாலும்',
-            'sari': 'சரி',
-            'type': 'டைப்',
-            'pannale': 'பண்ணாலே',
-            'pothum': 'போதும்',
-            'podhum': 'போதும்',
-            'innaiku': 'இன்னைக்கு',
-            'innaikki': 'இன்னைக்கு',
-            'namma': 'நம்ம',
-            'oorla': 'ஊர்ல',
-            'ippo': 'இப்போ',
-            'romba': 'ரொம்ப',
-            'vaanga': 'வாங்க',
-            'parunga': 'பாருங்க',
-            'paarunga': 'பாருங்க',
-            'kelunga': 'கேளுங்க',
-            'kelinga': 'கேளுங்க',
-            'sollunga': 'சொல்லுங்க',
-            'puthu': 'புது',
+            'indha': 'இந்த',
+            'intha': 'இந்த',
             'pudhu': 'புது',
-            'phone': 'போன்',
-            'design': 'டிசைன்',
-            'camera': 'கேமரா',
-            'miss': 'மிஸ்',
-            'pannathinga': 'பண்ணாதீங்க',
+            'puthu': 'புது',
+            'romba': 'ரொம்ப',
             'nandri': 'நன்றி',
-            'tamizh': 'தமிழ்',
-            'tamil': 'தமிழ்',
-            'aayiram': 'ஆயிரம்',
-            'aandugal': 'ஆண்டுகள்',
-            'kovil': 'கோவில்',
-            'varalaaru': 'வரலாறு',
-            'mega': 'மெகா',
-            'offer': 'ஆஃபர்',
-            'indru': 'இன்று',
-            'indre': 'இன்றே',
-            'varungal': 'வாருங்கள்',
-            'enna': 'என்ன',
-            'eanna': 'என்ன',
-            'ama': 'ஆமா',
-            'aama': 'ஆமா',
-            'illa': 'இல்ல',
-            'illai': 'இல்லை',
-            'seri': 'சரி',
             'machan': 'மச்சான்',
             'machi': 'மச்சி',
-            'bro': 'ப்ரோ',
-            'akka': 'அக்கா',
-            'anna': 'அண்ணா',
-            'thambi': 'தம்பி',
-            'thangachi': 'தங்கச்சி',
-            'valakam': 'வணக்கம்',
-            'varaverkirom': 'வரவேற்கிறோம்',
-            'studiovukku': 'ஸ்டுடியோவுக்கு'
+            'enna': 'என்ன',
+            'edhu': 'எது',
+            'inga': 'இங்க',
+            'anga': 'அங்க',
+            'vaanga': 'வாங்க',
+            'ponga': 'போங்க',
+            'sollunga': 'சொல்லுங்க',
+            'kelunga': 'கேளுங்க',
+            'pannunga': 'பண்ணுங்க',
+            'panna': 'பண்ண',
+            'irukku': 'இருக்கு',
+            'illa': 'இல்ல',
+            'illai': 'இல்லை',
+            'aana': 'ஆனா',
+            'ippo': 'இப்போ',
+            'appo': 'அப்போ',
+            'ellame': 'எல்லாமே',
+            'ellarum': 'எல்லாரும்',
+            'vazhthukkal': 'வாழ்த்துக்கள்'
         };
 
-        // Phonetic rule-based transliterator for general Tamil words not in dictionary
-        function phoneticEnglishToTamil(word) {
+        const VOWELS = [
+            ['au', 'ஔ', 'ௌ'], ['ai', 'ஐ', 'ை'],
+            ['aa', 'ஆ', 'ா'], ['A', 'ஆ', 'ா'],
+            ['ii', 'ஈ', 'ீ'], ['ee', 'ஈ', 'ீ'], ['I', 'ஈ', 'ீ'],
+            ['uu', 'ஊ', 'ூ'], ['oo', 'ஊ', 'ூ'], ['U', 'ஊ', 'ூ'],
+            ['ae', 'ஏ', 'ே'], ['E', 'ஏ', 'ே'],
+            ['oa', 'ஓ', 'ோ'], ['O', 'ஓ', 'ோ'],
+            ['a', 'அ', ''], ['i', 'இ', 'ி'], ['u', 'உ', 'ு'],
+            ['e', 'எ', 'ெ'], ['o', 'ஒ', 'ொ']
+        ];
+
+        const CONSONANTS = [
+            ['ksh', 'க்ஷ'], ['sh', 'ஷ'], ['zh', 'ழ'], ['ng', 'ங'], ['nj', 'ஞ'],
+            ['th', 'த'], ['dh', 'த'], ['ch', 'ச'], ['nh', 'ந'],
+            ['N', 'ண'], ['L', 'ள'], ['R', 'ற'], ['S', 'ஸ'],
+            ['k', 'க'], ['g', 'க'], ['c', 'ச'], ['s', 'ச'], ['j', 'ஜ'],
+            ['t', 'ட'], ['d', 'ட'], ['n', 'ன'], ['p', 'ப'], ['b', 'ப'],
+            ['m', 'ம'], ['y', 'ய'], ['r', 'ர'], ['l', 'ல'], ['v', 'வ'],
+            ['w', 'வ'], ['h', 'ஹ']
+        ];
+
+        function transliterateWordToTamil(word) {
             if (!word || !/^[a-zA-Z]+$/.test(word)) return word;
             const lower = word.toLowerCase();
-            if (TANGLISH_DICTIONARY[lower]) {
-                return TANGLISH_DICTIONARY[lower];
-            }
+            if (PHRASE_DICT[lower]) return PHRASE_DICT[lower];
 
-            const vowels = {
-                'aa': 'ஆ', 'A': 'ஆ', 'a': 'அ',
-                'ii': 'ஈ', 'ee': 'ஈ', 'i': 'இ',
-                'uu': 'ஊ', 'oo': 'ஊ', 'u': 'உ',
-                'ae': 'ஏ', 'E': 'ஏ', 'e': 'எ',
-                'ai': 'ஐ',
-                'oa': 'ஓ', 'O': 'ஓ', 'o': 'ஒ',
-                'au': 'ஔ', 'ou': 'ஔ'
-            };
-
-            const vowelSigns = {
-                'aa': 'ா', 'A': 'ா', 'a': '',
-                'ii': 'ீ', 'ee': 'ீ', 'i': 'ி',
-                'uu': 'ூ', 'oo': 'ூ', 'u': 'ு',
-                'ae': 'ே', 'E': 'ே', 'e': 'ெ',
-                'ai': 'ை',
-                'oa': 'ோ', 'O': 'ோ', 'o': 'ொ',
-                'au': 'ௌ', 'ou': 'ௌ'
-            };
-
-            const consonants = [
-                ['ng', 'ங'], ['nj', 'ஞ'], ['th', 'த'], ['dh', 'த'],
-                ['sh', 'ஷ'], ['zh', 'ழ'], ['ch', 'ச'], ['tr', 'ற'],
-                ['k', 'க'], ['g', 'க'], ['c', 'ச'], ['s', 'ச'],
-                ['j', 'ஜ'], ['t', 'ட'], ['d', 'ட'], ['N', 'ண'],
-                ['n', 'ந'], ['p', 'ப'], ['b', 'ப'], ['m', 'ம'],
-                ['y', 'ய'], ['r', 'ர'], ['R', 'ற'], ['l', 'ல'],
-                ['L', 'ள'], ['v', 'வ'], ['w', 'வ'], ['z', 'ழ'],
-                ['h', 'ஹ']
-            ];
-
+            let out = '';
             let i = 0;
-            let result = '';
-            const s = word;
-
-            while (i < s.length) {
-                let matchedConsonant = null;
-                let consLen = 0;
-
-                for (const [pat, tamilChar] of consonants) {
-                    if (s.slice(i, i + pat.length).toLowerCase() === pat.toLowerCase()) {
-                        matchedConsonant = tamilChar;
-                        consLen = pat.length;
+            while (i < word.length) {
+                let matchedCons = null;
+                for (const [latin, tamilChar] of CONSONANTS) {
+                    if (word.substr(i, latin.length).toLowerCase() === latin.toLowerCase() &&
+                        (latin !== 'N' && latin !== 'L' && latin !== 'R' && latin !== 'S' || word.substr(i, latin.length) === latin)) {
+                        matchedCons = { latin, tamilChar };
                         break;
                     }
                 }
 
-                if (matchedConsonant) {
-                    i += consLen;
-                    // Look ahead for vowel
-                    let matchedVowelSign = null;
-                    let vowelLen = 0;
-                    for (const vKey of Object.keys(vowelSigns).sort((a, b) => b.length - a.length)) {
-                        if (s.slice(i, i + vKey.length).toLowerCase() === vKey.toLowerCase()) {
-                            matchedVowelSign = vowelSigns[vKey];
-                            vowelLen = vKey.length;
-                            break;
-                        }
-                    }
-
-                    if (matchedVowelSign !== null) {
-                        result += matchedConsonant + matchedVowelSign;
-                        i += vowelLen;
-                    } else {
-                        result += matchedConsonant + '்';
-                    }
-                } else {
-                    // Standalone vowel
+                if (matchedCons) {
+                    i += matchedCons.latin.length;
                     let matchedVowel = null;
-                    let vowelLen = 0;
-                    for (const vKey of Object.keys(vowels).sort((a, b) => b.length - a.length)) {
-                        if (s.slice(i, i + vKey.length).toLowerCase() === vKey.toLowerCase()) {
-                            matchedVowel = vowels[vKey];
-                            vowelLen = vKey.length;
+                    for (const [vLatin, vIndep, vSign] of VOWELS) {
+                        if (word.substr(i, vLatin.length).toLowerCase() === vLatin.toLowerCase() &&
+                            (vLatin.length > 1 || vLatin === vLatin.toLowerCase() || word.substr(i, vLatin.length) === vLatin)) {
+                            matchedVowel = { vLatin, vSign };
                             break;
                         }
                     }
                     if (matchedVowel) {
-                        result += matchedVowel;
-                        i += vowelLen;
+                        out += matchedCons.tamilChar + matchedVowel.vSign;
+                        i += matchedVowel.vLatin.length;
                     } else {
-                        result += s[i];
-                        i += 1;
+                        out += matchedCons.tamilChar + '்';
+                    }
+                } else {
+                    let matchedVowel = null;
+                    for (const [vLatin, vIndep] of VOWELS) {
+                        if (word.substr(i, vLatin.length).toLowerCase() === vLatin.toLowerCase()) {
+                            matchedVowel = { vLatin, vIndep };
+                            break;
+                        }
+                    }
+                    if (matchedVowel) {
+                        out += matchedVowel.vIndep;
+                        i += matchedVowel.vLatin.length;
+                    } else {
+                        out += word[i];
+                        i++;
                     }
                 }
             }
-            return result;
+            return out;
         }
 
-        function attachLiveTransliteration(inputEl, isEnabledFn) {
-            inputEl.addEventListener('keydown', (e) => {
+        function attachTransliteration(inputEl, isEnabledFn) {
+            if (!inputEl) return;
+            inputEl.addEventListener('keydown', function (e) {
                 if (!isEnabledFn()) return;
                 if (e.key === ' ' || e.key === 'Enter') {
                     const start = inputEl.selectionStart;
                     const end = inputEl.selectionEnd;
                     if (start !== end) return;
-
-                    const textBefore = inputEl.value.slice(0, start);
-                    const match = textBefore.match(/([a-zA-Z]+)$/);
+                    const val = inputEl.value;
+                    const before = val.slice(0, start);
+                    const match = before.match(/([a-zA-Z]+)$/);
                     if (match) {
-                        const engWord = match[1];
-                        const tamilWord = phoneticEnglishToTamil(engWord);
-                        if (tamilWord !== engWord) {
-                            const newBefore = textBefore.slice(0, textBefore.length - engWord.length) + tamilWord;
-                            const textAfter = inputEl.value.slice(end);
-                            inputEl.value = newBefore + textAfter;
+                        const latinWord = match[1];
+                        const tamilWord = transliterateWordToTamil(latinWord);
+                        if (tamilWord !== latinWord) {
+                            const newBefore = before.slice(0, before.length - latinWord.length) + tamilWord;
+                            inputEl.value = newBefore + val.slice(end);
                             inputEl.selectionStart = inputEl.selectionEnd = newBefore.length;
-                            inputEl.dispatchEvent(new Event('input'));
                         }
                     }
                 }
             });
         }
 
-        // --- 4. STATE MANAGEMENT ---
-        let state = {
+        // 3. Safe Storage & State Initialization
+        const DEFAULT_HISTORY = [
+            {
+                id: 'hist-preset-1',
+                persona: 'karthik',
+                personaName: 'Karthik',
+                emotion: 'Conversational / Natural',
+                speed: 'auto',
+                dialect: 'Chennai Casual',
+                text: 'அட! இது எல்லாமே KuralFlow AI பண்ணின வாய்ஸ் தான் பா!',
+                timestamp: 'Preset'
+            },
+            {
+                id: 'hist-preset-2',
+                persona: 'kavya',
+                personaName: 'Kavya',
+                emotion: 'Heritage / Storytelling',
+                speed: 'auto',
+                dialect: 'Elakkiya / Literary',
+                text: 'ஆயிரம் ஆண்டுகள் கடந்தும், இந்தக் கோவில் தீபங்கள் நம் வரலாற்றைப் பேசுகின்றன!',
+                timestamp: 'Preset'
+            }
+        ];
+
+        function loadPersistedHistory() {
+            try {
+                const raw = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (err) {
+                // Ignore storage restrictions in sandboxed environments
+            }
+            return DEFAULT_HISTORY.slice();
+        }
+
+        function persistHistoryToStorage() {
+            try {
+                if (!window.localStorage) return;
+                const serializable = state.history.slice(0, 25).map(function (item) {
+                    const copy = Object.assign({}, item);
+                    delete copy.audioUrl;
+                    return copy;
+                });
+                window.localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+            } catch (err) {
+                // Ignore quota/sandbox errors
+            }
+        }
+
+        const state = {
             heroTranslit: true,
             mainTranslit: true,
             selectedPersona: 'karthik',
@@ -874,351 +1446,240 @@
             currentBlob: null,
             isPlaying: false,
             isWebSpeechActive: false,
-            history: [
-                {
-                    id: 'hist-1',
-                    persona: 'karthik',
-                    personaName: 'Karthik',
-                    emotion: 'Conversational / Natural',
-                    speed: 'auto',
-                    dialect: 'Chennai Casual',
-                    text: 'அட! இது எல்லாமே KuralFlow AI பண்ணின வாய்ஸ் தான் பா!',
-                    audioUrl: null
-                },
-                {
-                    id: 'hist-2',
-                    persona: 'subha',
-                    personaName: 'Subha',
-                    emotion: 'Conversational / Natural',
-                    speed: 'auto',
-                    dialect: 'Neutral Standard',
-                    text: 'அட! இது எல்லாமே KuralFlow AI பண்ணின வாய்ஸ் தான் பா!',
-                    audioUrl: null
-                }
-            ]
+            history: loadPersistedHistory()
         };
 
-        // --- 5. DOM REFERENCES ---
+        // 4. DOM Elements
         const heroQuickInput = document.getElementById('hero-quick-input');
         const heroTranslitToggle = document.getElementById('hero-translit-toggle');
         const heroTranslitState = document.getElementById('hero-translit-state');
         const heroHearBtn = document.getElementById('hero-hear-btn');
-        const heroSendToStudio = document.getElementById('hero-send-to-studio');
 
         const mainScriptTextarea = document.getElementById('main-script-textarea');
         const mainTranslitToggle = document.getElementById('main-translit-toggle');
-        const mainTranslitBadge = document.getElementById('main-translit-badge');
-        const scriptCharCounter = document.getElementById('script-char-counter');
-        const autoTuneBtn = document.getElementById('auto-tune-btn');
-        const autotuneOverlay = document.getElementById('autotune-overlay');
+        const mainTranslitState = document.getElementById('main-translit-state');
+        const casualRewriteBtn = document.getElementById('casual-rewrite-btn');
         const clearScriptBtn = document.getElementById('clear-script-btn');
+        const charCounter = document.getElementById('char-counter');
         const styleNotesInput = document.getElementById('style-notes-input');
 
         const spotlightAvatar = document.getElementById('spotlight-avatar');
         const spotlightName = document.getElementById('spotlight-name');
         const spotlightDesc = document.getElementById('spotlight-desc');
+        const personaBtns = document.querySelectorAll('.persona-btn');
+
         const emotionSelect = document.getElementById('emotion-select');
         const intensitySlider = document.getElementById('intensity-slider');
-        const intensityLabel = document.getElementById('intensity-label');
-        const breathCleanBtn = document.getElementById('breath-clean-btn');
-        const breathCleanState = document.getElementById('breath-clean-state');
+        const intensityVal = document.getElementById('intensity-val');
+        const speedBtns = document.querySelectorAll('.speed-btn');
         const dialectSelect = document.getElementById('dialect-select');
+        const breathCleanBtn = document.getElementById('breath-clean-btn');
+
         const generateAudioBtn = document.getElementById('generate-audio-btn');
         const genBtnIcon = document.getElementById('gen-btn-icon');
         const genBtnSpinner = document.getElementById('gen-btn-spinner');
         const genBtnLabel = document.getElementById('gen-btn-label');
 
-        const studioAudio = document.getElementById('studio-audio-element');
-        const segmentedEqBar = document.getElementById('segmented-eq-bar');
+        const studioAudio = document.getElementById('studio-audio-player');
         const masterVoiceTag = document.getElementById('master-voice-tag');
         const masterEngineTag = document.getElementById('master-engine-tag');
-        const masterLed = document.getElementById('master-led');
+        const playbackRateLabel = document.getElementById('playback-rate-label');
+        const eqBarsContainer = document.getElementById('eq-bars-container');
         const masterScrubber = document.getElementById('master-scrubber');
         const timeCurrent = document.getElementById('time-current');
         const timeTotal = document.getElementById('time-total');
         const masterPlayBtn = document.getElementById('master-play-btn');
-        const masterPlayIcon = document.getElementById('master-play-icon');
-        const masterPauseIcon = document.getElementById('master-pause-icon');
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
         const masterReplayBtn = document.getElementById('master-replay-btn');
         const downloadWavBtn = document.getElementById('download-wav-btn');
-        const downloadMp3Btn = document.getElementById('download-mp3-btn');
+        const shareAudioBtn = document.getElementById('share-audio-btn');
+
         const historyItemsContainer = document.getElementById('history-items-container');
         const historySavedBadge = document.getElementById('history-saved-badge');
+        const clearHistoryBtn = document.getElementById('clear-history-btn');
+        const toastBanner = document.getElementById('toast-banner');
 
-        // Attach Live Tanglish Transliteration
-        attachLiveTransliteration(heroQuickInput, () => state.heroTranslit);
-        attachLiveTransliteration(mainScriptTextarea, () => state.mainTranslit);
-
-        // --- 6. TOAST NOTIFICATIONS ---
-        function showToast(message, type = 'amber') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const styles = {
-                amber: 'bg-espresso-850 text-amber-200 border-amber-500/40',
-                success: 'bg-emerald-950 text-emerald-200 border-emerald-500/40',
-                error: 'bg-rose-950 text-rose-200 border-rose-500/40'
-            };
-            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 ${styles[type] || styles.amber}`;
-            toast.innerHTML = `<span>${message}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
+        // 5. Toast Helper
+        let toastTimer = null;
+        function showToast(msg) {
+            if (!toastBanner) return;
+            toastBanner.textContent = msg;
+            toastBanner.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () {
+                toastBanner.classList.remove('show');
+            }, 3200);
         }
 
-        // --- 7. SEGMENTED 44.1kHz EQUALIZER VISUALIZER ---
-        const EQ_BAR_COUNT = 36;
-        let eqAnimationFrame = null;
-
-        function initSegmentedEQ() {
-            segmentedEqBar.innerHTML = '';
-            for (let i = 0; i < EQ_BAR_COUNT; i++) {
-                const bar = document.createElement('div');
-                // Color gradient across bars matching video: Amber -> Gold -> Emerald
-                let colorClass = 'bg-amber-500';
-                if (i > 26) colorClass = 'bg-emerald-400';
-                else if (i > 16) colorClass = 'bg-amber-400';
-
-                bar.className = `eq-segment flex-1 rounded-sm ${colorClass} opacity-35`;
-                bar.style.height = `${18 + (i % 5) * 8}%`;
-                segmentedEqBar.appendChild(bar);
-            }
-        }
-        initSegmentedEQ();
-
-        function animateEQ(active) {
-            if (eqAnimationFrame) {
-                cancelAnimationFrame(eqAnimationFrame);
-                eqAnimationFrame = null;
-            }
-            const bars = segmentedEqBar.querySelectorAll('.eq-segment');
-            if (!active) {
-                bars.forEach((b, idx) => {
-                    b.style.height = `${20 + (idx % 4) * 8}%`;
-                    b.classList.remove('opacity-100');
-                    b.classList.add('opacity-35');
-                });
-                return;
-            }
-
-            let tick = 0;
-            function step() {
-                tick += 0.18;
-                bars.forEach((b, idx) => {
-                    const wave = Math.sin(tick + idx * 0.35) * 35 + Math.cos(tick * 1.4 - idx * 0.2) * 25;
-                    const height = Math.max(15, Math.min(100, 48 + wave));
-                    b.style.height = `${height}%`;
-                    b.classList.remove('opacity-35');
-                    b.classList.add('opacity-100');
-                });
-                eqAnimationFrame = requestAnimationFrame(step);
-            }
-            step();
+        // 6. Initialize 36-Bar Equalizer
+        const eqBars = [];
+        for (let b = 0; b < 36; b++) {
+            const bar = document.createElement('div');
+            bar.className = 'eq-bar';
+            bar.style.height = (14 + ((b * 7) % 22)) + '%';
+            eqBarsContainer.appendChild(bar);
+            eqBars.push(bar);
         }
 
-        // --- 8. UI EVENT HANDLERS ---
+        let eqAnimTimer = null;
+        function startEqAnimation() {
+            if (eqAnimTimer) clearInterval(eqAnimTimer);
+            eqAnimTimer = setInterval(function () {
+                for (let i = 0; i < eqBars.length; i++) {
+                    const h = 18 + Math.floor(Math.random() * 78);
+                    eqBars[i].style.height = h + '%';
+                }
+            }, 110);
+        }
+
+        function stopEqAnimation() {
+            if (eqAnimTimer) {
+                clearInterval(eqAnimTimer);
+                eqAnimTimer = null;
+            }
+            for (let i = 0; i < eqBars.length; i++) {
+                eqBars[i].style.height = (14 + ((i * 7) % 20)) + '%';
+            }
+        }
+
+        // 7. Attach Transliteration & Editor Controls
+        attachTransliteration(heroQuickInput, function () { return state.heroTranslit; });
+        attachTransliteration(mainScriptTextarea, function () { return state.mainTranslit; });
+
+        heroTranslitToggle.addEventListener('click', function () {
+            state.heroTranslit = !state.heroTranslit;
+            heroTranslitState.textContent = state.heroTranslit ? 'ON' : 'OFF';
+            heroTranslitToggle.classList.toggle('off', !state.heroTranslit);
+        });
+
+        mainTranslitToggle.addEventListener('click', function () {
+            state.mainTranslit = !state.mainTranslit;
+            mainTranslitState.textContent = state.mainTranslit ? 'ON' : 'OFF';
+            mainTranslitToggle.classList.toggle('off', !state.mainTranslit);
+        });
+
         function updateCharCounter() {
             const len = mainScriptTextarea.value.length;
-            scriptCharCounter.textContent = `${len} / 1000 chars`;
+            const estSec = Math.max(1, Math.round(len / 14));
+            charCounter.textContent = len + ' chars • ~' + estSec + 's';
         }
         mainScriptTextarea.addEventListener('input', updateCharCounter);
         updateCharCounter();
 
-        // Hero Transliteration Toggle
-        heroTranslitToggle.addEventListener('click', () => {
-            state.heroTranslit = !state.heroTranslit;
-            heroTranslitState.textContent = state.heroTranslit ? 'ON' : 'OFF';
-            heroTranslitState.className = state.heroTranslit
-                ? 'text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300'
-                : 'text-[10px] px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300';
-        });
-
-        // Main Editor Transliteration Toggle
-        mainTranslitToggle.addEventListener('click', () => {
-            state.mainTranslit = !state.mainTranslit;
-            mainTranslitBadge.textContent = state.mainTranslit ? 'ON' : 'OFF';
-            mainTranslitBadge.className = state.mainTranslit
-                ? 'text-[10px] px-1.5 rounded bg-emerald-500/20 text-emerald-300'
-                : 'text-[10px] px-1.5 rounded bg-rose-500/20 text-rose-300';
-            showToast(state.mainTranslit ? 'Tanglish → தமிழ் Phonetic Typing ON' : 'Tanglish Typing OFF');
-        });
-
-        // Hero Send to Studio
-        heroSendToStudio.addEventListener('click', () => {
-            const val = heroQuickInput.value.trim();
-            if (!val) return;
-            mainScriptTextarea.value = val;
-            updateCharCounter();
-            mainScriptTextarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            showToast('Script loaded into Main Studio Editor');
-        });
-
-        // Hero Quick Hear My Script
-        heroHearBtn.addEventListener('click', () => {
-            const val = heroQuickInput.value.trim();
-            if (!val) {
-                showToast('Please enter a Tamil or Tanglish phrase first', 'error');
+        // Casual Tamil Conversion Helper
+        casualRewriteBtn.addEventListener('click', function () {
+            let txt = mainScriptTextarea.value.trim();
+            if (!txt) {
+                showToast('முதலில் ஸ்கிரிப்ட் டைப் செய்யவும்!');
                 return;
             }
-            mainScriptTextarea.value = val;
+            const replacements = [
+                [/வணக்கம் நண்பர்களே/g, 'ஹாய் நண்பா'],
+                [/செய்கின்றன/g, 'பண்ணுது'],
+                [/வாருங்கள்/g, 'வாங்க'],
+                [/பாருங்கள்/g, 'பாருங்க'],
+                [/கேளுங்கள்/g, 'கேளுங்க'],
+                [/சொல்லுங்கள்/g, 'சொல்லுங்க'],
+                [/இருக்கின்றது/g, 'இருக்கு'],
+                [/இருக்கிறது/g, 'இருக்கு'],
+                [/இல்லை/g, 'இல்ல'],
+                [/மிகவும் நன்றாக/g, 'ரொம்ப சூப்பரா'],
+                [/உங்கள்/g, 'உங்க']
+            ];
+            let updated = txt;
+            replacements.forEach(function (pair) {
+                updated = updated.replace(pair[0], pair[1]);
+            });
+            mainScriptTextarea.value = updated;
             updateCharCounter();
-            triggerStudioGeneration();
+            showToast('✨ இயல்பான பேச்சுத் தமிழாக மாற்றப்பட்டது!');
         });
 
-        // Clear Script
-        clearScriptBtn.addEventListener('click', () => {
+        clearScriptBtn.addEventListener('click', function () {
             mainScriptTextarea.value = '';
             updateCharCounter();
             mainScriptTextarea.focus();
         });
 
-        // Preset Buttons
-        document.querySelectorAll('.preset-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-pill').forEach(function (btn) {
+            btn.addEventListener('click', function () {
                 const key = btn.getAttribute('data-preset');
-                const preset = SCRIPT_PRESETS[key];
-                if (!preset) return;
-                mainScriptTextarea.value = preset.text;
-                updateCharCounter();
-                selectPersona(preset.persona);
-                emotionSelect.value = preset.emotion;
-                state.selectedEmotion = preset.emotion;
-                dialectSelect.value = preset.dialect;
-                state.selectedDialect = preset.dialect;
-                showToast(`Loaded Preset: ${btn.querySelector('div').textContent}`);
+                if (SAMPLE_PRESETS[key]) {
+                    mainScriptTextarea.value = SAMPLE_PRESETS[key];
+                    updateCharCounter();
+                    if (key === 'heritage') selectPersona('kavya');
+                    else if (key === 'promo') selectPersona('vignesh');
+                    else selectPersona('karthik');
+                }
             });
         });
 
-        // Persona Selection
-        function selectPersona(personaKey) {
-            const p = VOICE_PERSONAS[personaKey];
-            if (!p) return;
-            state.selectedPersona = personaKey;
+        heroHearBtn.addEventListener('click', function () {
+            const quickText = heroQuickInput.value.trim();
+            if (quickText) {
+                const converted = quickText.split(/\s+/).map(transliterateWordToTamil).join(' ');
+                mainScriptTextarea.value = converted;
+                updateCharCounter();
+            }
+            triggerStudioGeneration();
+        });
 
-            document.querySelectorAll('.persona-btn').forEach(b => {
-                const isMatch = b.getAttribute('data-persona') === personaKey;
-                b.className = isMatch
-                    ? 'persona-btn active text-left px-3 py-2.5 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-200 transition-all'
-                    : 'persona-btn text-left px-3 py-2.5 rounded-xl bg-espresso-900 border border-amber-500/20 hover:border-amber-500/45 text-amber-100/80 transition-all';
-                if (b.getAttribute('data-persona') === 'subha') {
-                    b.classList.add('sm:col-span-2');
-                }
-            });
-
+        // 8. Persona & Acoustic Rack Controls
+        function selectPersona(personaId) {
+            const p = VOICE_PERSONAS[personaId] || VOICE_PERSONAS.karthik;
+            state.selectedPersona = p.id;
             spotlightAvatar.textContent = p.avatar;
             spotlightName.textContent = p.title;
             spotlightDesc.textContent = p.desc;
             masterVoiceTag.textContent = p.name.toUpperCase();
+
+            personaBtns.forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-persona') === p.id);
+            });
         }
 
-        document.querySelectorAll('.persona-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
+        personaBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
                 selectPersona(btn.getAttribute('data-persona'));
             });
         });
 
-        // Emotion & Intensity
-        emotionSelect.addEventListener('change', () => {
+        emotionSelect.addEventListener('change', function () {
             state.selectedEmotion = emotionSelect.value;
         });
 
-        intensitySlider.addEventListener('input', () => {
+        intensitySlider.addEventListener('input', function () {
             state.intensity = parseInt(intensitySlider.value, 10);
-            intensityLabel.textContent = `${state.intensity}%`;
+            intensityVal.textContent = state.intensity + '%';
         });
 
-        // Speed Pills
-        document.querySelectorAll('.speed-pill').forEach(pill => {
-            pill.addEventListener('click', () => {
-                document.querySelectorAll('.speed-pill').forEach(p => {
-                    p.className = 'speed-pill py-2 px-2 rounded-xl text-xs font-mono font-medium bg-espresso-900 border border-amber-500/20 text-amber-100/70 hover:border-amber-500/40 transition-all';
-                });
-                pill.className = 'speed-pill active py-2 px-2 rounded-xl text-xs font-mono font-bold bg-amber-500/20 border border-amber-400 text-amber-300 transition-all';
-                state.selectedSpeed = pill.getAttribute('data-speed');
-                state.playbackRate = parseFloat(pill.getAttribute('data-rate'));
-                if (studioAudio.src) {
+        speedBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                speedBtns.forEach(function (b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                state.selectedSpeed = btn.getAttribute('data-speed');
+                state.playbackRate = parseFloat(btn.getAttribute('data-rate')) || 1.0;
+                playbackRateLabel.textContent = state.playbackRate.toFixed(2) + 'x SPEED';
+                if (studioAudio && !isNaN(studioAudio.playbackRate)) {
                     studioAudio.playbackRate = state.playbackRate;
                 }
             });
         });
 
-        // Breath Clean Toggle
-        breathCleanBtn.addEventListener('click', () => {
-            state.breathClean = !state.breathClean;
-            if (state.breathClean) {
-                breathCleanBtn.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono font-semibold transition-all';
-                breathCleanState.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                showToast('Breath Clean Gate: ON', 'success');
-            } else {
-                breathCleanBtn.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-espresso-850 border border-amber-500/20 text-amber-200/50 text-[11px] font-mono font-semibold transition-all';
-                breathCleanState.className = 'w-2 h-2 rounded-full bg-amber-500/40';
-                showToast('Breath Clean Gate: OFF');
-            }
-        });
-
-        // Dialect Select
-        dialectSelect.addEventListener('change', () => {
+        dialectSelect.addEventListener('change', function () {
             state.selectedDialect = dialectSelect.value;
         });
 
-        // --- 9. AUTO-TUNE TAMIL CADENCE ---
-        autoTuneBtn.addEventListener('click', async () => {
-            const raw = mainScriptTextarea.value.trim();
-            if (!raw) {
-                showToast('Enter some script text first to Auto-Tune', 'error');
-                return;
-            }
-
-            autotuneOverlay.classList.remove('hidden');
-            autoTuneBtn.disabled = true;
-
-            // Convert any lingering English words via phonetic helper first
-            const convertedWords = raw.split(/(\s+)/).map(token => {
-                if (/^[a-zA-Z]+$/.test(token) && token.toLowerCase() !== 'kuralflow' && token.toLowerCase() !== 'ai' && token.toLowerCase() !== 'guys' && token.toLowerCase() !== 'tanglish') {
-                    return phoneticEnglishToTamil(token);
-                }
-                return token;
-            }).join('');
-
-            try {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${apiKey}`;
-                const prompt = `Convert this Tamil/Tanglish voiceover script into natural, expressive spoken Tamil with realistic punctuation pauses (commas, em-dashes, exclamation marks) for a voice actor. Keep brand names like KuralFlow or AI intact. Return ONLY the improved Tamil script:\n\n${convertedWords}`;
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-                });
-                if (!res.ok) throw new Error('API unavailable');
-                const data = await res.json();
-                const tuned = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-                if (tuned) {
-                    mainScriptTextarea.value = tuned;
-                    updateCharCounter();
-                    showToast('✨ Auto-Tuned Tamil cadence & pauses!', 'success');
-                } else {
-                    throw new Error('Empty');
-                }
-            } catch (e) {
-                // Local smart cadence & pause enhancement fallback
-                let localTuned = convertedWords
-                    .replace(/\s+/g, ' ')
-                    .replace(/([!?.])\s*/g, '$1 ')
-                    .replace(/,\s*/g, ', ')
-                    .trim();
-                if (!/[!?.]$/.test(localTuned)) localTuned += '!';
-                mainScriptTextarea.value = localTuned;
-                updateCharCounter();
-                showToast('✨ Auto-Tuned Tamil phrasing & pauses!', 'success');
-            } finally {
-                autotuneOverlay.classList.add('hidden');
-                autoTuneBtn.disabled = false;
-            }
+        breathCleanBtn.addEventListener('click', function () {
+            state.breathClean = !state.breathClean;
+            breathCleanBtn.classList.toggle('on', state.breathClean);
+            breathCleanBtn.setAttribute('aria-pressed', String(state.breathClean));
         });
 
-        // --- 10. PCM TO WAV ENCODER & STUDIO ACOUSTIC SYNTHESIS ---
+        // 9. Audio Encoding Utilities (16-bit PCM to WAV + Offline DSP Synth)
         function base64ToArrayBuffer(base64) {
-            const binaryString = atob(base64);
+            const binaryString = window.atob(base64);
             const len = binaryString.length;
             const bytes = new Uint8Array(len);
             for (let i = 0; i < len; i++) {
@@ -1227,18 +1688,20 @@
             return bytes.buffer;
         }
 
-        function pcmToWav(pcm16Array, sampleRate = 44100) {
+        function pcmToWav(pcm16Samples, sampleRate) {
             const numChannels = 1;
             const bitsPerSample = 16;
             const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
             const blockAlign = numChannels * (bitsPerSample / 8);
-            const dataSize = pcm16Array.length * 2;
+            const dataSize = pcm16Samples.length * 2;
             const buffer = new ArrayBuffer(44 + dataSize);
             const view = new DataView(buffer);
 
-            const writeStr = (off, str) => {
-                for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
-            };
+            function writeStr(offset, str) {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            }
 
             writeStr(0, 'RIFF');
             view.setUint32(4, 36 + dataSize, true);
@@ -1255,54 +1718,265 @@
             view.setUint32(40, dataSize, true);
 
             let offset = 44;
-            for (let i = 0; i < pcm16Array.length; i++, offset += 2) {
-                view.setInt16(offset, pcm16Array[i], true);
+            for (let i = 0; i < pcm16Samples.length; i++, offset += 2) {
+                view.setInt16(offset, pcm16Samples[i], true);
             }
             return new Blob([buffer], { type: 'audio/wav' });
         }
 
-        // Synthesizes a 44.1kHz Studio Master WAV buffer modeled on the Tamil script's syllable cadence
-        // so that Export .WAV / .MP3 and timeline scrubbing work reliably even when offline
-        function synthesizeStudioMasterWav(text, persona, rate = 1.0) {
+        // Generates a valid 44.1kHz Formant-Modulated WAV buffer for reliable offline .WAV export
+        function synthesizeStudioMasterWav(text, persona, rateMultiplier) {
             const sampleRate = 44100;
-            const syllables = Math.max(4, text.length * 0.45);
-            const durationSec = Math.min(25, Math.max(2.2, (syllables * 0.14) / rate));
+            const durationSec = Math.max(2.0, Math.min(18.0, (text.length / 13) / (rateMultiplier || 1.0)));
             const totalSamples = Math.floor(sampleRate * durationSec);
             const pcm16 = new Int16Array(totalSamples);
+            const baseF0 = persona.baseFreq || 140;
 
-            const baseFreq = persona.pitch >= 1.04 ? 215 : 132;
-            const words = text.split(/\s+/);
-            const samplesPerWord = Math.floor(totalSamples / Math.max(1, words.length));
-
-            for (let w = 0; w < words.length; w++) {
-                const wordStart = w * samplesPerWord;
-                const wordEnd = Math.min(totalSamples, wordStart + Math.floor(samplesPerWord * 0.84));
-                const wordPitchShift = 1 + Math.sin(w * 1.1) * 0.08;
-
-                for (let i = wordStart; i < wordEnd; i++) {
-                    const t = i / sampleRate;
-                    const localProgress = (i - wordStart) / Math.max(1, (wordEnd - wordStart));
-                    // Smooth syllable envelope
-                    const env = Math.sin(Math.PI * localProgress) * (0.75 + 0.25 * Math.sin(localProgress * Math.PI * 3));
-                    const f0 = baseFreq * wordPitchShift * (1 + 0.03 * Math.sin(2 * Math.PI * 4.5 * t));
-
-                    // Warm vocal formant harmonic blend
-                    const fundamental = Math.sin(2 * Math.PI * f0 * t) * 0.55;
-                    const formant1 = Math.sin(2 * Math.PI * (f0 * 2.0) * t) * 0.28;
-                    const formant2 = Math.sin(2 * Math.PI * (f0 * 3.0) * t) * 0.12;
-                    const warmth = Math.tanh((fundamental + formant1 + formant2) * 1.4);
-
-                    pcm16[i] = Math.max(-32767, Math.min(32767, Math.floor(warmth * env * 14000)));
-                }
+            for (let i = 0; i < totalSamples; i++) {
+                const t = i / sampleRate;
+                const syllablePhase = (t * 4.8 * (rateMultiplier || 1.0)) % 1.0;
+                const env = syllablePhase < 0.78 ? Math.sin((syllablePhase / 0.78) * Math.PI) : 0.04;
+                const pitchMod = baseF0 * (1 + 0.08 * Math.sin(2 * Math.PI * 2.3 * t));
+                const f1 = Math.sin(2 * Math.PI * pitchMod * t) * 0.55;
+                const f2 = Math.sin(2 * Math.PI * (pitchMod * 2.0) * t) * 0.25;
+                const f3 = Math.sin(2 * Math.PI * (pitchMod * 3.0) * t) * 0.12;
+                const sample = (f1 + f2 + f3) * env * 0.45;
+                pcm16[i] = Math.max(-32767, Math.min(32767, Math.floor(sample * 32767)));
             }
             return pcmToWav(pcm16, sampleRate);
         }
 
-        // --- 11. GENERATE AUDIO PIPELINE ---
+        function formatSeconds(sec) {
+            if (!sec || !isFinite(sec)) return '0:00';
+            const s = Math.floor(sec);
+            const mins = Math.floor(s / 60);
+            const rem = s % 60;
+            return mins + ':' + (rem < 10 ? '0' : '') + rem;
+        }
+
+        // 10. Playback & SpeechSynthesis Management
+        function stopPlayback() {
+            state.isPlaying = false;
+            stopEqAnimation();
+            iconPlay.classList.remove('hidden');
+            iconPause.classList.add('hidden');
+            try {
+                if (studioAudio && !studioAudio.paused) {
+                    studioAudio.pause();
+                }
+            } catch (e) {}
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            } catch (e) {}
+        }
+
+        function enableTransportControls() {
+            masterPlayBtn.disabled = false;
+            masterReplayBtn.disabled = false;
+            downloadWavBtn.disabled = false;
+            shareAudioBtn.disabled = false;
+            masterScrubber.disabled = false;
+            masterScrubber.value = 0;
+            timeCurrent.textContent = '0:00';
+        }
+
+        function pickBestSystemVoice(voices, persona) {
+            if (!voices || voices.length === 0) return null;
+            const tamilVoices = voices.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf('ta') !== -1; });
+            const indianVoices = voices.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf('in') !== -1; });
+            const pool = tamilVoices.length > 0 ? tamilVoices : (indianVoices.length > 0 ? indianVoices : voices);
+
+            const isFemale = persona.gender === 'female';
+            const femaleKeys = ['female', 'woman', 'valluvar', 'pallavi', 'shruti', 'lekha', 'veena', 'heera', 'kalpana', 'aditi', 'raveena', 'samantha', 'karen', 'moira', 'tessa'];
+            const maleKeys = ['male', 'man', 'rishi', 'prabhat', 'ravi', 'hemant', 'daniel', 'alex', 'fred'];
+
+            const genderMatched = pool.filter(function (v) {
+                const n = (v.name || '').toLowerCase();
+                return isFemale
+                    ? femaleKeys.some(function (k) { return n.indexOf(k) !== -1; })
+                    : maleKeys.some(function (k) { return n.indexOf(k) !== -1; });
+            });
+
+            if (genderMatched.length > 0) {
+                const idx = (persona.id === 'subha' || persona.id === 'vignesh') ? genderMatched.length - 1 : 0;
+                return genderMatched[idx];
+            }
+            const order = ['karthik', 'vignesh', 'kavya', 'nila', 'subha'];
+            const pIdx = Math.max(0, order.indexOf(persona.id));
+            return pool[pIdx % pool.length];
+        }
+
+        function playWebSpeechTamil(text, persona) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Device speech unavailable — click SAVE .WAV to download audio!');
+                return;
+            }
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                const voices = window.speechSynthesis.getVoices();
+                const chosen = pickBestSystemVoice(voices, persona);
+                if (chosen) utter.voice = chosen;
+                utter.lang = 'ta-IN';
+                utter.pitch = persona.pitch;
+                utter.rate = Math.max(0.75, Math.min(1.4, state.playbackRate * persona.rateOffset));
+
+                const estDuration = Math.max(2, Math.round(text.length / 13));
+                timeTotal.textContent = formatSeconds(estDuration);
+                let elapsed = 0;
+                let progressInterval = null;
+
+                utter.onstart = function () {
+                    state.isPlaying = true;
+                    iconPlay.classList.add('hidden');
+                    iconPause.classList.remove('hidden');
+                    startEqAnimation();
+                    progressInterval = setInterval(function () {
+                        elapsed += 0.25;
+                        const pct = Math.min(100, Math.round((elapsed / estDuration) * 100));
+                        masterScrubber.value = pct;
+                        timeCurrent.textContent = formatSeconds(Math.min(estDuration, elapsed));
+                    }, 250);
+                };
+
+                utter.onend = function () {
+                    if (progressInterval) clearInterval(progressInterval);
+                    state.isPlaying = false;
+                    stopEqAnimation();
+                    iconPlay.classList.remove('hidden');
+                    iconPause.classList.add('hidden');
+                    masterScrubber.value = 100;
+                    timeCurrent.textContent = formatSeconds(estDuration);
+                };
+
+                utter.onerror = function () {
+                    if (progressInterval) clearInterval(progressInterval);
+                    state.isPlaying = false;
+                    stopEqAnimation();
+                    iconPlay.classList.remove('hidden');
+                    iconPause.classList.add('hidden');
+                };
+
+                window.speechSynthesis.speak(utter);
+            } catch (err) {
+                showToast('Audio ready — tap SAVE .WAV to download.');
+            }
+        }
+
+        // HTML5 Audio Player Events
+        studioAudio.addEventListener('play', function () {
+            state.isPlaying = true;
+            iconPlay.classList.add('hidden');
+            iconPause.classList.remove('hidden');
+            startEqAnimation();
+        });
+
+        studioAudio.addEventListener('pause', function () {
+            state.isPlaying = false;
+            iconPlay.classList.remove('hidden');
+            iconPause.classList.add('hidden');
+            stopEqAnimation();
+        });
+
+        studioAudio.addEventListener('ended', function () {
+            state.isPlaying = false;
+            iconPlay.classList.remove('hidden');
+            iconPause.classList.add('hidden');
+            stopEqAnimation();
+            masterScrubber.value = 100;
+        });
+
+        studioAudio.addEventListener('timeupdate', function () {
+            if (studioAudio.duration && isFinite(studioAudio.duration)) {
+                const pct = Math.round((studioAudio.currentTime / studioAudio.duration) * 100);
+                masterScrubber.value = pct;
+                timeCurrent.textContent = formatSeconds(studioAudio.currentTime);
+            }
+        });
+
+        masterScrubber.addEventListener('input', function () {
+            if (!state.isWebSpeechActive && studioAudio.duration && isFinite(studioAudio.duration)) {
+                studioAudio.currentTime = (masterScrubber.value / 100) * studioAudio.duration;
+            }
+        });
+
+        masterPlayBtn.addEventListener('click', function () {
+            if (state.isWebSpeechActive) {
+                if (state.isPlaying) {
+                    stopPlayback();
+                } else {
+                    playWebSpeechTamil(mainScriptTextarea.value.trim(), VOICE_PERSONAS[state.selectedPersona]);
+                }
+                return;
+            }
+            if (!studioAudio.src) return;
+            if (studioAudio.paused) {
+                studioAudio.play().catch(function () {});
+            } else {
+                studioAudio.pause();
+            }
+        });
+
+        masterReplayBtn.addEventListener('click', function () {
+            if (state.isWebSpeechActive) {
+                playWebSpeechTamil(mainScriptTextarea.value.trim(), VOICE_PERSONAS[state.selectedPersona]);
+                return;
+            }
+            if (!studioAudio.src) return;
+            studioAudio.currentTime = 0;
+            studioAudio.play().catch(function () {});
+        });
+
+        // 11. Gemini 2.5 Flash TTS Generation + Reliable Fallback
+        async function fetchGeminiTtsWithRetry(url, payload, maxRetries) {
+            let delay = 800;
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                    if (response.status === 429 || response.status >= 500) {
+                        await new Promise(function (r) { setTimeout(r, delay); });
+                        delay *= 2;
+                        continue;
+                    }
+                    throw new Error('HTTP ' + response.status);
+                } catch (err) {
+                    if (attempt === maxRetries - 1) throw err;
+                    await new Promise(function (r) { setTimeout(r, delay); });
+                    delay *= 2;
+                }
+            }
+            throw new Error('TTS request failed');
+        }
+
+        function loadStudioMasterAudio(url, blob, scriptText, persona, badgeText) {
+            state.currentAudioUrl = url;
+            if (blob) state.currentBlob = blob;
+            studioAudio.src = url;
+            studioAudio.playbackRate = state.playbackRate;
+
+            enableTransportControls();
+            masterVoiceTag.textContent = persona.name.toUpperCase();
+            masterEngineTag.textContent = badgeText;
+
+            studioAudio.onloadedmetadata = function () {
+                timeTotal.textContent = formatSeconds(studioAudio.duration);
+                studioAudio.play().catch(function () {});
+            };
+        }
+
         async function triggerStudioGeneration() {
             const scriptText = mainScriptTextarea.value.trim();
             if (!scriptText) {
-                showToast('Please enter a Tamil script to generate voiceover!', 'error');
+                showToast('முதலில் தமிழ் ஸ்கிரிப்டை உள்ளிடவும்!');
                 mainScriptTextarea.focus();
                 return;
             }
@@ -1312,42 +1986,51 @@
             generateAudioBtn.disabled = true;
             genBtnIcon.classList.add('hidden');
             genBtnSpinner.classList.remove('hidden');
-            genBtnLabel.textContent = 'RENDERING 44.1kHz MASTER...';
-            masterEngineTag.textContent = 'PROCESSING';
+            genBtnLabel.textContent = 'GENERATING AI VOICE...';
+            masterEngineTag.textContent = 'SYNTHESIZING';
 
             const persona = VOICE_PERSONAS[state.selectedPersona];
             const styleNote = styleNotesInput.value.trim();
-            const directionPrompt = `Speak in Tamil (${state.selectedDialect}) with a ${state.selectedEmotion} tone at ${state.intensity}% emotional intensity. ${styleNote ? 'Note: ' + styleNote : ''} Script: "${scriptText}"`;
+            const speedDesc = state.selectedSpeed === 'slow' ? 'at a measured, clear pace'
+                : state.selectedSpeed === 'fast' ? 'at an energetic, brisk pace'
+                : 'at a natural conversational pace';
+
+            const directionPrompt = [
+                persona.stylePrompt,
+                'Dialect: ' + state.selectedDialect + '.',
+                'Emotion & Cadence: ' + state.selectedEmotion + ' (' + state.intensity + '% expressiveness), ' + speedDesc + '.',
+                state.breathClean ? 'Deliver cleanly without heavy breath noises.' : '',
+                styleNote ? 'Direction note: ' + styleNote + '.' : '',
+                'Read the following Tamil text aloud naturally:\n' + scriptText
+            ].filter(Boolean).join(' ');
 
             try {
-                // Attempt Gemini 2.5 Flash Native Audio TTS first
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${apiKey}`;
+                const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + TTS_MODEL + ':generateContent?key=' + apiKey;
                 const payload = {
-                    contents: [{ parts: [{ text: directionPrompt }] }],
+                    contents: [{
+                        parts: [{ text: directionPrompt }]
+                    }],
                     generationConfig: {
-                        responseModalities: ["AUDIO"],
+                        responseModalities: ['AUDIO'],
                         speechConfig: {
                             voiceConfig: {
-                                prebuiltVoiceConfig: { voiceName: persona.geminiVoice }
+                                prebuiltVoiceConfig: {
+                                    voiceName: persona.geminiVoice
+                                }
                             }
                         }
                     },
                     model: TTS_MODEL
                 };
 
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
+                const result = await fetchGeminiTtsWithRetry(url, payload, 2);
+                const candidate = result && result.candidates && result.candidates[0];
+                const parts = candidate && candidate.content && candidate.content.parts;
+                const part = parts && parts[0];
+                const audioData = part && part.inlineData && part.inlineData.data;
+                const mimeType = part && part.inlineData && part.inlineData.mimeType;
 
-                if (!response.ok) throw new Error('Cloud TTS fallback');
-                const result = await response.json();
-                const part = result?.candidates?.[0]?.content?.parts?.[0];
-                const audioData = part?.inlineData?.data;
-                const mimeType = part?.inlineData?.mimeType;
-
-                if (audioData && mimeType && mimeType.startsWith('audio/')) {
+                if (audioData && mimeType && mimeType.indexOf('audio/') === 0) {
                     const rateMatch = mimeType.match(/rate=(\d+)/);
                     const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
                     const pcmBuffer = base64ToArrayBuffer(audioData);
@@ -1356,14 +2039,13 @@
                     const audioUrl = URL.createObjectURL(wavBlob);
 
                     state.isWebSpeechActive = false;
-                    loadStudioMasterAudio(audioUrl, wavBlob, scriptText, persona, 'NEURAL HD');
+                    loadStudioMasterAudio(audioUrl, wavBlob, scriptText, persona, 'AI • ' + persona.geminiVoice.toUpperCase());
                     saveToHistory(persona, scriptText, audioUrl);
-                    showToast(`🎙️ ${persona.name} Studio Master Ready!`, 'success');
+                    showToast('🎙️ ' + persona.name + ' (' + persona.geminiVoice + ') Voice Ready!');
                 } else {
-                    throw new Error('Fallback to Web Speech + Studio WAV');
+                    throw new Error('No inline audio returned');
                 }
             } catch (err) {
-                // Hybrid Web Speech API (ta-IN) + 44.1kHz Studio WAV Synthesizer
                 const wavBlob = synthesizeStudioMasterWav(scriptText, persona, state.playbackRate);
                 const audioUrl = URL.createObjectURL(wavBlob);
 
@@ -1373,11 +2055,11 @@
 
                 enableTransportControls();
                 masterVoiceTag.textContent = persona.name.toUpperCase();
-                masterEngineTag.textContent = 'LIVE ta-IN + WAV';
+                masterEngineTag.textContent = 'DEVICE • ' + persona.name.toUpperCase();
 
                 saveToHistory(persona, scriptText, audioUrl);
                 playWebSpeechTamil(scriptText, persona);
-                showToast(`🎙️ Playing ${persona.name} (${state.selectedEmotion})`, 'success');
+                showToast('🎙️ ' + persona.name + ' (' + (persona.gender === 'female' ? 'Female' : 'Male') + ') குரல் இயக்கப்படுகிறது!');
             } finally {
                 generateAudioBtn.disabled = false;
                 genBtnIcon.classList.remove('hidden');
@@ -1388,201 +2070,75 @@
 
         generateAudioBtn.addEventListener('click', triggerStudioGeneration);
 
-        function loadStudioMasterAudio(url, blob, scriptText, persona, badgeText) {
-            state.currentAudioUrl = url;
-            state.currentBlob = blob;
-            studioAudio.src = url;
-            studioAudio.playbackRate = state.playbackRate;
-
-            enableTransportControls();
-            masterVoiceTag.textContent = persona.name.toUpperCase();
-            masterEngineTag.textContent = badgeText;
-
-            studioAudio.onloadedmetadata = () => {
-                timeTotal.textContent = formatSeconds(studioAudio.duration);
-                studioAudio.play().catch(() => {});
-            };
-        }
-
-        function playWebSpeechTamil(text, persona) {
-            if (!('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-
-            const utter = new SpeechSynthesisUtterance(text);
-            const voices = window.speechSynthesis.getVoices();
-            const tamilVoice = voices.find(v => v.lang.toLowerCase().includes('ta-in')) ||
-                               voices.find(v => v.lang.toLowerCase().includes('ta')) ||
-                               voices.find(v => v.lang.toLowerCase().includes('en-in'));
-
-            if (tamilVoice) utter.voice = tamilVoice;
-            utter.lang = 'ta-IN';
-            utter.pitch = persona.pitch;
-            utter.rate = Math.max(0.75, Math.min(1.4, state.playbackRate * persona.rateOffset));
-
-            const estimatedSec = Math.max(2, text.length * 0.075 / utter.rate);
-            timeTotal.textContent = formatSeconds(estimatedSec);
-
-            let startTimestamp = null;
-            let progressTimer = null;
-
-            utter.onstart = () => {
-                state.isPlaying = true;
-                updateTransportIcons(true);
-                animateEQ(true);
-                masterLed.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
-                startTimestamp = performance.now();
-
-                progressTimer = setInterval(() => {
-                    if (!state.isPlaying) return;
-                    const elapsed = (performance.now() - startTimestamp) / 1000;
-                    const pct = Math.min(100, (elapsed / estimatedSec) * 100);
-                    masterScrubber.value = pct;
-                    timeCurrent.textContent = formatSeconds(Math.min(estimatedSec, elapsed));
-                }, 100);
-            };
-
-            utter.onend = () => {
-                clearInterval(progressTimer);
-                state.isPlaying = false;
-                updateTransportIcons(false);
-                animateEQ(false);
-                masterLed.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
-                masterScrubber.value = 100;
-            };
-
-            utter.onerror = () => {
-                clearInterval(progressTimer);
-                state.isPlaying = false;
-                updateTransportIcons(false);
-                animateEQ(false);
-            };
-
-            window.speechSynthesis.speak(utter);
-        }
-
-        function enableTransportControls() {
-            masterPlayBtn.disabled = false;
-            masterReplayBtn.disabled = false;
-            downloadWavBtn.disabled = false;
-            downloadMp3Btn.disabled = false;
-            masterScrubber.disabled = false;
-            masterScrubber.value = 0;
-            timeCurrent.textContent = '0:00';
-        }
-
-        function updateTransportIcons(playing) {
-            if (playing) {
-                masterPlayIcon.classList.add('hidden');
-                masterPauseIcon.classList.remove('hidden');
-            } else {
-                masterPlayIcon.classList.remove('hidden');
-                masterPauseIcon.classList.add('hidden');
-            }
-        }
-
-        function stopPlayback() {
-            studioAudio.pause();
-            studioAudio.currentTime = 0;
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-            state.isPlaying = false;
-            updateTransportIcons(false);
-            animateEQ(false);
-            masterLed.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
-        }
-
-        function formatSeconds(sec) {
-            if (!isFinite(sec) || isNaN(sec)) return '0:00';
-            const m = Math.floor(sec / 60);
-            const s = Math.floor(sec % 60);
-            return `${m}:${s < 10 ? '0' : ''}${s}`;
-        }
-
-        // Transport Listeners
-        masterPlayBtn.addEventListener('click', () => {
-            if (state.isWebSpeechActive) {
-                if (window.speechSynthesis.speaking) {
-                    if (window.speechSynthesis.paused) {
-                        window.speechSynthesis.resume();
-                        state.isPlaying = true;
-                        updateTransportIcons(true);
-                        animateEQ(true);
-                    } else {
-                        window.speechSynthesis.pause();
-                        state.isPlaying = false;
-                        updateTransportIcons(false);
-                        animateEQ(false);
-                    }
-                } else {
-                    playWebSpeechTamil(mainScriptTextarea.value.trim(), VOICE_PERSONAS[state.selectedPersona]);
-                }
+        // 12. Save .WAV & Share Actions
+        async function saveCurrentAudioFile() {
+            if (!state.currentBlob && !state.currentAudioUrl) {
+                showToast('முதலில் வாய்ஸ் ஓவரை Generate செய்யவும்!');
                 return;
             }
-
-            if (!state.currentAudioUrl) return;
-            if (studioAudio.paused) studioAudio.play();
-            else studioAudio.pause();
-        });
-
-        masterReplayBtn.addEventListener('click', () => {
-            if (state.isWebSpeechActive) {
-                playWebSpeechTamil(mainScriptTextarea.value.trim(), VOICE_PERSONAS[state.selectedPersona]);
-                return;
-            }
-            if (!state.currentAudioUrl) return;
-            studioAudio.currentTime = 0;
-            studioAudio.play();
-        });
-
-        studioAudio.addEventListener('play', () => {
-            state.isPlaying = true;
-            updateTransportIcons(true);
-            animateEQ(true);
-            masterLed.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
-        });
-
-        studioAudio.addEventListener('pause', () => {
-            state.isPlaying = false;
-            updateTransportIcons(false);
-            animateEQ(false);
-            masterLed.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
-        });
-
-        studioAudio.addEventListener('ended', () => {
-            state.isPlaying = false;
-            updateTransportIcons(false);
-            animateEQ(false);
-            masterScrubber.value = 100;
-        });
-
-        studioAudio.addEventListener('timeupdate', () => {
-            if (!studioAudio.duration) return;
-            masterScrubber.value = (studioAudio.currentTime / studioAudio.duration) * 100;
-            timeCurrent.textContent = formatSeconds(studioAudio.currentTime);
-        });
-
-        masterScrubber.addEventListener('input', () => {
-            if (!studioAudio.duration || state.isWebSpeechActive) return;
-            studioAudio.currentTime = (masterScrubber.value / 100) * studioAudio.duration;
-        });
-
-        // Export .WAV / .MP3 Downloads
-        function triggerDownload(ext) {
-            if (!state.currentAudioUrl) return;
-            const a = document.createElement('a');
-            a.href = state.currentAudioUrl;
             const personaName = VOICE_PERSONAS[state.selectedPersona].name;
-            a.download = `KuralFlow-${personaName}-44kHz.${ext}`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            showToast(`📥 Exported Studio Master (.${ext.toUpperCase()})`, 'success');
+            const fileName = 'KuralFlow_' + personaName + '_' + Date.now().toString().slice(-4) + '.wav';
+
+            try {
+                let blob = state.currentBlob;
+                if (!blob && state.currentAudioUrl) {
+                    const resp = await fetch(state.currentAudioUrl);
+                    blob = await resp.blob();
+                }
+                const blobUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.style.display = 'none';
+                link.href = blobUrl;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                setTimeout(function () {
+                    document.body.removeChild(link);
+                }, 250);
+                showToast('✅ "' + fileName + '" சேமிக்கப்பட்டது!');
+            } catch (err) {
+                if (state.currentAudioUrl) {
+                    window.open(state.currentAudioUrl, '_blank');
+                }
+            }
         }
 
-        downloadWavBtn.addEventListener('click', () => triggerDownload('wav'));
-        downloadMp3Btn.addEventListener('click', () => triggerDownload('mp3'));
+        async function shareCurrentAudioFile() {
+            if (!state.currentBlob && !state.currentAudioUrl) return;
+            const personaName = VOICE_PERSONAS[state.selectedPersona].name;
+            const fileName = 'KuralFlow_' + personaName + '.wav';
 
-        // --- 12. HISTORY PANEL RENDERING ---
+            try {
+                let blob = state.currentBlob;
+                if (!blob && state.currentAudioUrl) {
+                    const resp = await fetch(state.currentAudioUrl);
+                    blob = await resp.blob();
+                }
+                if (navigator.canShare && typeof File !== 'undefined') {
+                    const file = new File([blob], fileName, { type: 'audio/wav' });
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            title: 'KuralFlow Tamil Voiceover (' + personaName + ')',
+                            text: mainScriptTextarea.value.trim().slice(0, 100),
+                            files: [file]
+                        });
+                        showToast('✅ Shared / Saved audio!');
+                        return;
+                    }
+                }
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+            }
+            saveCurrentAudioFile();
+        }
+
+        downloadWavBtn.addEventListener('click', saveCurrentAudioFile);
+        shareAudioBtn.addEventListener('click', shareCurrentAudioFile);
+
+        // 13. History Rendering & Persistence
         function saveToHistory(persona, text, audioUrl) {
+            const now = new Date();
+            const timeLabel = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             state.history.unshift({
                 id: 'hist-' + Date.now(),
                 persona: persona.id,
@@ -1590,66 +2146,122 @@
                 emotion: state.selectedEmotion,
                 speed: state.selectedSpeed,
                 dialect: state.selectedDialect,
-                text,
-                audioUrl
+                text: text,
+                audioUrl: audioUrl,
+                timestamp: timeLabel
             });
+            persistHistoryToStorage();
             renderHistory();
         }
 
+        clearHistoryBtn.addEventListener('click', function () {
+            state.history = [];
+            persistHistoryToStorage();
+            renderHistory();
+            showToast('History அழிக்கப்பட்டது');
+        });
+
         function renderHistory() {
-            historySavedBadge.textContent = `${state.history.length} saved`;
+            historySavedBadge.textContent = state.history.length + ' saved';
             historyItemsContainer.innerHTML = '';
 
-            state.history.forEach(item => {
-                const row = document.createElement('div');
-                row.className = 'p-3 rounded-xl bg-espresso-900/90 border border-amber-500/20 hover:border-amber-500/45 transition-all flex items-center justify-between gap-3';
-                row.innerHTML = `
-                    <div class="min-w-0 flex-1">
-                        <p class="text-xs font-medium text-amber-100 truncate">${item.text}</p>
-                        <div class="text-[11px] font-mono text-amber-400/80 mt-0.5">${item.personaName} • ${item.dialect}</div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" class="hist-load-btn px-2.5 py-1.5 rounded-lg bg-espresso-850 hover:bg-espresso-800 border border-amber-500/25 text-amber-200 text-xs font-medium transition-all">
-                            Load
-                        </button>
-                        <button type="button" class="hist-play-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg gold-gradient-bg text-espresso-950 text-xs font-bold transition-all">
-                            <i data-lucide="play" class="w-3 h-3 fill-current"></i>
-                            <span>Play</span>
-                        </button>
-                    </div>
-                `;
+            if (state.history.length === 0) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.style.cssText = 'text-align:center; padding: 20px; font-size: 12px; color: var(--text-dim); font-family: var(--font-mono);';
+                emptyDiv.textContent = 'No saved takes yet. Generate a voiceover to save here!';
+                historyItemsContainer.appendChild(emptyDiv);
+                return;
+            }
 
-                row.querySelector('.hist-load-btn').addEventListener('click', () => {
+            state.history.forEach(function (item) {
+                const row = document.createElement('div');
+                row.className = 'history-item';
+
+                const infoDiv = document.createElement('div');
+                infoDiv.style.cssText = 'min-width: 0; flex: 1;';
+
+                const titleP = document.createElement('div');
+                titleP.className = 'history-text';
+                titleP.textContent = item.text;
+
+                const subDiv = document.createElement('div');
+                subDiv.className = 'history-sub';
+                subDiv.textContent = item.personaName + ' • ' + (item.dialect || 'ta-IN') + (item.timestamp ? ' • ' + item.timestamp : '');
+
+                infoDiv.appendChild(titleP);
+                infoDiv.appendChild(subDiv);
+
+                const btnsDiv = document.createElement('div');
+                btnsDiv.className = 'history-btns';
+
+                const loadBtn = document.createElement('button');
+                loadBtn.type = 'button';
+                loadBtn.className = 'mini-btn';
+                loadBtn.textContent = 'Load';
+                loadBtn.addEventListener('click', function () {
                     mainScriptTextarea.value = item.text;
                     updateCharCounter();
                     selectPersona(item.persona);
-                    emotionSelect.value = item.emotion;
-                    dialectSelect.value = item.dialect;
-                    showToast(`Loaded ${item.personaName}'s take into editor`);
+                    if (item.emotion) emotionSelect.value = item.emotion;
+                    if (item.dialect) dialectSelect.value = item.dialect;
+                    showToast('Loaded ' + item.personaName + "'s script");
                 });
 
-                row.querySelector('.hist-play-btn').addEventListener('click', () => {
+                const playBtn = document.createElement('button');
+                playBtn.type = 'button';
+                playBtn.className = 'mini-btn play';
+                playBtn.textContent = '▶ Play';
+                playBtn.addEventListener('click', function () {
                     mainScriptTextarea.value = item.text;
                     updateCharCounter();
                     selectPersona(item.persona);
                     if (item.audioUrl && !state.isWebSpeechActive) {
-                        loadStudioMasterAudio(item.audioUrl, null, item.text, VOICE_PERSONAS[item.persona], 'HISTORY MASTER');
+                        loadStudioMasterAudio(item.audioUrl, null, item.text, VOICE_PERSONAS[item.persona] || VOICE_PERSONAS.karthik, 'HISTORY MASTER');
                     } else {
                         triggerStudioGeneration();
                     }
                 });
 
+                const dlBtn = document.createElement('button');
+                dlBtn.type = 'button';
+                dlBtn.className = 'mini-btn dl';
+                dlBtn.textContent = '⬇ WAV';
+                dlBtn.title = 'Download .WAV';
+                dlBtn.addEventListener('click', async function () {
+                    const personaObj = VOICE_PERSONAS[item.persona] || VOICE_PERSONAS.karthik;
+                    if (item.audioUrl) {
+                        state.currentAudioUrl = item.audioUrl;
+                        state.selectedPersona = personaObj.id;
+                        await saveCurrentAudioFile();
+                    } else {
+                        const wavBlob = synthesizeStudioMasterWav(item.text, personaObj, state.playbackRate);
+                        state.currentBlob = wavBlob;
+                        state.currentAudioUrl = URL.createObjectURL(wavBlob);
+                        state.selectedPersona = personaObj.id;
+                        await saveCurrentAudioFile();
+                    }
+                });
+
+                btnsDiv.appendChild(loadBtn);
+                btnsDiv.appendChild(playBtn);
+                btnsDiv.appendChild(dlBtn);
+
+                row.appendChild(infoDiv);
+                row.appendChild(btnsDiv);
                 historyItemsContainer.appendChild(row);
             });
-
-            lucide.createIcons();
         }
 
-        // Initial render of history & preload voices
         renderHistory();
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-        }
+        try {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = function () {
+                    window.speechSynthesis.getVoices();
+                };
+            }
+        } catch (e) {}
+    });
     </script>
 </body>
 </html>
